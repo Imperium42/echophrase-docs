@@ -21,6 +21,21 @@ Echophrase 以 **Tauri + Rust** 打造，而非 Electron - 我們實際測量了
 
 單次轉錄僅是短暫的微小波動 - 不到一瓦秒與數 MB - 隨後一切回到待命狀態。
 
+## 與 Handy 的速度比較
+
+Echophrase 在 30s 以內的短語音輸入上最快：**最多比 Handy 快 2.5 倍**，接近 30s 時兩者大致持平。
+從放開快捷鍵到文字出現的時間（中位數，Windows 11，RTX 5080）：
+
+| 語音長度 | Echophrase | Handy | 結果 |
+|---|---:|---:|---:|
+| 4.4s | 94-110ms | 210-238ms | 快 1.9-2.5 倍 |
+| 13.4s | 115-146ms | 206-213ms | 快 1.5-1.8 倍 |
+| 28.5s | 195-261ms | 203-215ms | 大致持平 |
+
+初步數據：兩次測試（2026-12-01 與 2026-12-02）的中位數，每段 3-4 次，各自使用設定的模型
+（Echophrase：DirectML 上的 Parakeet TDT 0.6B v3；Handy 0.10.2：Parakeet Unified English 0.6B Q8）。
+方法、各階段數據與重現步驟：[BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#release-to-text-latency-2026-12-01)。
+
 ## 安裝大小
 
 已安裝的應用程式**不到 60 MB**（Windows 約 34 MB，macOS 約 53 MB）。作為對照：任何 Electron 應用在加入任何

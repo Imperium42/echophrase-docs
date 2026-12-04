@@ -30,21 +30,21 @@ Measured 2026-12-01 and 2026-12-02 on Windows 11 with an RTX 5080, Echophrase
 same clips played into both apps through a virtual audio cable, time from key
 release to the text appearing in a textbox. Median, two sessions of 3-4 runs:
 
-| Dictation length | Echophrase | Handy | Echophrase is |
+| Dictation length | Echophrase | Handy | Result |
 |---|---:|---:|---:|
-| 4.4 s | 94-110 ms | 210-238 ms | 1.9x-2.5x faster |
-| 13.4 s | 115-146 ms | 206-213 ms | 1.5x-1.8x faster |
-| 28.5 s | 195-261 ms | 203-215 ms | 1.1x faster to 1.3x slower |
+| 4.4s | 94-110ms | 210-238ms | 1.9x-2.5x faster |
+| 13.4s | 115-146ms | 206-213ms | 1.5x-1.8x faster |
+| 28.5s | 195-261ms | 203-215ms | about level |
 
-Read it as: clearly faster on short dictations, about level near 30 seconds.
+Read it as: up to 2.5x faster on short dictations, about level near 30s.
 
 <Note>
 This is a small test, not a lab result. Each app ran the model it was set to
 (Echophrase: Parakeet-TDT 0.6B v3 on DirectML; Handy: Parakeet Unified English
 0.6B Q8), so it compares the apps as shipped, not one model on both. Near 30
 seconds Echophrase had fast and slow runs on an otherwise quiet desktop, which
-we are still investigating. Recordings longer than 30 seconds and macOS are
-not measured yet. Per-stage numbers, the open questions and how to reproduce:
+we are still investigating. macOS is not
+measured yet. Per-stage numbers, the open questions and how to reproduce:
 [BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#release-to-text-latency-2026-12-01).
 </Note>
 
