@@ -33,6 +33,13 @@ export default defineConfig({
 				replacesTitle: true,
 			},
 			favicon: '/favicon.svg',
+			// Same social banner as echophrase.com, so shared docs links get a preview card.
+			head: [
+				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://docs.echophrase.com/og-image.png' } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://docs.echophrase.com/og-image.png' } },
+			],
 			customCss: ['./src/styles/custom.css'],
 			// /llms.txt, /llms-full.txt, /llms-small.txt (Mintlify generated these; echophrase.com/llms.txt links them).
 			plugins: [starlightLlmsTxt()],
