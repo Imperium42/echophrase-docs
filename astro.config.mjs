@@ -1,0 +1,146 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import starlightLlmsTxt from 'starlight-llms-txt';
+
+/**
+ * Localized labels for a sidebar group, keyed by each locale's `lang`.
+ * @param {string} zhTW
+ * @param {string} zhCN
+ */
+const t = (zhTW, zhCN) => ({ 'zh-TW': zhTW, 'zh-CN': zhCN });
+
+export default defineConfig({
+	site: 'https://docs.echophrase.com',
+	redirects: {
+		// Mintlify served the first page at each locale root; Starlight has no page there.
+		'/': '/introduction',
+		'/zh-Hant': '/zh-Hant/introduction',
+		'/zh-CN': '/zh-CN/introduction',
+		// /mcp was the MCP page's URL before it moved to /mcp-server.
+		'/mcp': '/mcp-server',
+		'/zh-Hant/mcp': '/zh-Hant/mcp-server',
+		'/zh-CN/mcp': '/zh-CN/mcp-server',
+	},
+	integrations: [
+		starlight({
+			title: 'Echophrase',
+			description:
+				'Free, open-source, privacy-first AI dictation for Windows and macOS. Speech-to-text runs 100% locally - audio never leaves your machine. CLI + MCP for AI agents.',
+			logo: {
+				dark: './src/assets/echophrase-logo.svg',
+				light: './src/assets/echophrase-logo-light.svg',
+				replacesTitle: true,
+			},
+			favicon: '/favicon.svg',
+			customCss: ['./src/styles/custom.css'],
+			// /llms.txt, /llms-full.txt, /llms-small.txt (Mintlify generated these; echophrase.com/llms.txt links them).
+			plugins: [starlightLlmsTxt()],
+			editLink: { baseUrl: 'https://github.com/Imperium42/echophrase-docs/edit/main/' },
+			social: [
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/Imperium42/echophrase' },
+				{ icon: 'discord', label: 'Discord', href: 'https://discord.com/invite/Er6NUcx' },
+				{ icon: 'blueSky', label: 'Bluesky', href: 'https://i42.games/bsky' },
+				{ icon: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/imperium42' },
+			],
+			defaultLocale: 'root',
+			locales: {
+				root: { label: 'English', lang: 'en' },
+				// Traditional Chinese targets Taiwan, hence zh-TW (Mintlify forced a CN flag here).
+				'zh-Hant': { label: '中文（台灣）', lang: 'zh-TW' },
+				'zh-CN': { label: '简体中文', lang: 'zh-CN' },
+			},
+			sidebar: [
+				{
+					label: 'Getting Started',
+					translations: t('開始使用', '开始使用'),
+					items: ['introduction', 'quickstart', 'download', 'requirements', 'benchmarks'],
+				},
+				{
+					label: 'Features',
+					translations: t('功能', '功能'),
+					items: [
+						'features/transcription',
+						'features/hotkeys',
+						'features/modes',
+						'features/offline',
+						'features/custom-models',
+					],
+				},
+				{
+					label: 'Privacy',
+					translations: t('隱私', '隐私'),
+					items: ['privacy', 'privacy/telemetry'],
+				},
+				{
+					label: 'CLI & MCP',
+					translations: t('CLI 與 MCP', 'CLI 与 MCP'),
+					items: ['cli', 'mcp-server', 'security'],
+				},
+				{
+					label: 'Configuration',
+					translations: t('設定', '配置'),
+					items: ['config/settings', 'config/models', 'config/gpu'],
+				},
+				{
+					label: 'Troubleshooting',
+					translations: t('疑難排解', '疑难解答'),
+					items: [
+						'troubleshooting/common-issues',
+						'troubleshooting/permissions',
+						'troubleshooting/gpu',
+						'troubleshooting/audio',
+					],
+				},
+				{
+					// English-only: the Chinese locales show the English pages with a fallback notice.
+					label: 'Developers',
+					translations: t('開發者', '开发者'),
+					collapsed: true,
+					items: [
+						{
+							label: 'Contributing',
+							translations: t('參與貢獻', '参与贡献'),
+							items: ['developers/contributing', 'developers/building', 'developers/testing'],
+						},
+						{
+							label: 'Architecture',
+							translations: t('架構', '架构'),
+							items: [
+								'developers/architecture/overview',
+								'developers/architecture/audio-pipeline',
+								'developers/architecture/gpu-and-models',
+								'developers/architecture/cli-and-mcp',
+							],
+						},
+						{
+							label: 'Deep dives',
+							translations: t('深入探討', '深入探讨'),
+							items: [
+								'developers/deep-dives/macos-dictation-key',
+								'developers/deep-dives/windows-tray-icon',
+								'developers/deep-dives/silero-vad-v5',
+								'developers/deep-dives/model-load-baselines',
+								'developers/deep-dives/audio-normalization',
+							],
+						},
+						{
+							label: 'Decisions',
+							translations: t('架構決策', '架构决策'),
+							items: [
+								'developers/decisions',
+								'developers/decisions/0001-no-cuda',
+								'developers/decisions/0002-ort-load-dynamic',
+								'developers/decisions/0003-force-exit-on-windows',
+								'developers/decisions/0004-tray-icon-fork',
+								'developers/decisions/0005-in-memory-capture',
+								'developers/decisions/0006-open-source',
+								'developers/decisions/0007-cli-binary-name',
+							],
+						},
+					],
+				},
+			],
+		}),
+	],
+});

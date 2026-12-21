@@ -1,0 +1,30 @@
+---
+/**
+ * Mintlify-compatible card: optional Font Awesome icon, optional link.
+ * Starlight's own <Card> has no href and only its own icon set, and
+ * <LinkCard> takes a plain-text description, so pages with rich card bodies
+ * (links, bold) use this instead.
+ */
+import { faIcon } from '~/lib/fa-icon';
+
+interface Props {
+	title: string;
+	icon?: string;
+	href?: string;
+}
+
+const { title, icon, href } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const external = href?.startsWith('http');
+---
+
+<Tag
+	class:list={['ep-card', { 'ep-card--link': href }]}
+	href={href}
+	target={external ? '_blank' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
+>
+	{icon && <span class="ep-card__icon" set:html={faIcon(icon)} />}
+	<p class="ep-card__title">{title}</p>
+	<div class="ep-card__body"><slot /></div>
+</Tag>

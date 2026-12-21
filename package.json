@@ -1,7 +1,24 @@
 {
   "name": "echophrase-docs",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "mintlify dev --port 3046"
+    "dev": "astro dev --port 3050",
+    "build": "astro build",
+    "preview": "astro preview --port 3050",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/fa6-solid": "^1.2.4",
+    "@iconify/utils": "^3.1.8",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "starlight-llms-txt": "^0.12.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6"
   }
 }

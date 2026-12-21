@@ -6,64 +6,71 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-Mintlify documentation site for [Echophrase](https://github.com/Imperium42/echophrase), a privacy-first desktop speech-to-text application. This is a git submodule of the echophrase-mono monorepo.
+[Starlight](https://starlight.astro.build) (Astro) documentation site for
+[Echophrase](https://github.com/Imperium42/echophrase), a privacy-first desktop speech-to-text
+application, published at https://docs.echophrase.com. This is a git submodule of the
+echophrase-mono monorepo. Migrated from Mintlify in 2026-12.
 
 ## Deployment
 
-**Mintlify deploys `main`.** Pushing `main` publishes to https://docs.echophrase.com within
-a minute or two; there is no workflow file, the Mintlify GitHub App watches the branch and
-reports a "Mintlify Deployment" commit check.
+**Coolify** builds the `Dockerfile` (Starlight static build, served by nginx via `nginx.conf`)
+on the Coolify host. Coolify-host rules (SSH logging, env diff before deploy) live in
+`../../coolify/CLAUDE.md` - read it before touching the server.
 
-> **Verify the check ran.** If that check says `skipped` instead of `success`, the branch you
-> pushed is NOT the configured deployment branch and the site is silently going stale. This
-> happened for real: the repo's deployment branch was `dev` while everyone committed to
-> `main`, so 24 commits of published-intent docs (Custom Models, CLI & MCP, security, Pro
-> trial, macOS Permissions, telemetry disclosure) never reached the public site. Fixed
-> 2026-08-10 by pointing both Mintlify and the GitHub default branch at `main`.
->
-> ```bash
-> gh api repos/dylanh724/echophrase-docs/commits/main/check-runs \
->   --jq '.check_runs[] | "\(.name)=\(.conclusion // .status)"'
-> ```
-
-`dev` is a dead mirror kept only for history - do not push it.
+> **Cutover status:** the Starlight site is staged; `docs.echophrase.com` still points at
+> Mintlify until the DNS cutover is done. Until then, Mintlify's GitHub App still watches
+> `main`, and a push to `main` without `docs.json` makes its deploy fail (the last good
+> Mintlify build keeps serving). Remove the Mintlify GitHub App after cutover.
 
 ## Development Commands
 
 ```bash
-# Preview docs locally (requires Mintlify CLI)
-bunx mintlify dev
+bun install
+bun run dev        # http://localhost:3050
+bun run build      # static site -> dist/ (fails on unknown card icons and broken content)
+bun run preview    # serve dist/ on :3050
+bun run check      # astro check (types + content schema)
 
-# Check for broken links and issues (run before pushing)
-bunx mintlify broken-links
+# Production image, as Coolify builds it
+docker build -t echophrase-docs . && docker run --rm -p 3051:80 echophrase-docs
 ```
 
 ## Structure
 
-- `docs.json` - Mintlify configuration (theme, navigation, colors, socials)
-- `*.mdx` - Documentation pages using MDX (Markdown + JSX components)
-- Navigation structure defined in `docs.json` under `navigation.tabs[].groups[].pages`
+| Path | Purpose |
+|------|---------|
+| `astro.config.mjs` | Site config: sidebar, locales, redirects, socials, plugins |
+| `src/content/docs/` | All pages (`.mdx`). The path is the URL: `config/gpu.mdx` -> `/config/gpu/` |
+| `src/content/docs/zh-Hant/`, `zh-CN/` | Chinese translations, same relative paths as English |
+| `src/content.config.ts` | Docs collection. `generateId` keeps path case so `/zh-Hant/...` URLs stay mixed-case |
+| `src/components/Card*.astro` | Mintlify-style `<Card>` / `<CardGroup>` (Font Awesome icons, optional `href`) |
+| `src/pages/[...slug].md.ts` | Serves each page's Markdown at `<page>.md` (e.g. `/cli.md`) for AI agents |
+| `src/styles/custom.css` | Brand colours and card styles |
+| `public/` | Static files served at the root (favicon) |
 
-## Content Organization
+`starlight-llms-txt` generates `/llms.txt`, `/llms-full.txt` and `/llms-small.txt`;
+`echophrase.com/llms.txt` links to them and to the `.md` pages. Don't remove either.
 
-| Directory | Purpose |
-|-----------|---------|
-| Root (`/`) | Getting started pages (introduction, quickstart, download) |
-| `features/` | Feature documentation (transcription, hotkeys, modes) |
-| `config/` | Configuration guides (settings, models, GPU) |
-| `troubleshooting/` | Problem-solving guides (common issues, GPU, audio) |
+## Writing Content
 
-## Mintlify Components
-
-MDX files use Mintlify components like:
-- `<Card>` / `<CardGroup>` - Feature cards with icons
-- `<Note>` / `<Warning>` / `<Tip>` - Callout blocks
-- Standard markdown tables, code blocks, and links
-
-Reference: https://mintlify.com/docs/content/components
+- **Callouts:** `:::note`, `:::tip`, `:::caution`, `:::danger` blocks. Inside JSX (a card,
+  a `<details>`), use `<Aside type="note">` from `@astrojs/starlight/components` instead.
+- **Steps:** `<Steps>` (from `@astrojs/starlight/components`) wrapping a numbered list.
+- **Collapsibles:** plain `<details><summary>Title</summary> ... </details>`, with a blank
+  line after `</summary>` so the body parses as Markdown.
+- **Cards:** `import Card from '~/components/Card.astro'` and `CardGroup`. `icon` is a
+  **free** Font Awesome 6 name (solid or brands, e.g. `rocket`, `github`). Pro-only and
+  FA5 names (`shield-check`, `beer`) fail the build on purpose.
+- **No body `# H1`.** Starlight renders the frontmatter `title` as the H1. For a longer page
+  heading than the sidebar label, set `title` to the heading and `sidebar.label` to the label.
+- Internal links are root-relative without extension: `[GPU](/config/gpu)`, `/zh-Hant/config/gpu`.
 
 ## Adding New Pages
 
-1. Create `.mdx` file with frontmatter (`title`, `description`)
-2. Add page path to `docs.json` navigation under appropriate group
-3. Create the `zh-Hant/` and `zh-CN/` twins of the page (same path under each language dir) and add both to their language's navigation in `docs.json` - the three page lists must mirror each other page-for-page
+1. Create the `.mdx` file with frontmatter (`title`, `description`).
+2. Add its slug to the `sidebar` in `astro.config.mjs` (one entry covers all locales).
+3. Create the `zh-Hant/` and `zh-CN/` twins (same relative path). A missing twin falls back to
+   the English page with a "not translated" notice. The `developers/` pages are English-only
+   on purpose.
+4. `bun run build` must pass. It catches bad frontmatter and unknown icons, not dead links;
+   check new links by hand or with a link checker against `dist/`.

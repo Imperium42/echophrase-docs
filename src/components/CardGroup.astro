@@ -1,0 +1,12 @@
+---
+/** Responsive card grid; `cols` is the column count on wide screens. */
+interface Props {
+	cols?: number;
+}
+
+const { cols = 2 } = Astro.props;
+---
+
+<div class="ep-card-group not-content" style={`--ep-cols: ${cols}`}>
+	<slot />
+</div>

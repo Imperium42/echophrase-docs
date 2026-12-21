@@ -1,0 +1,64 @@
+---
+title: Requirements
+description: System requirements, GPU support, and the models Echophrase ships with
+---
+
+
+Echophrase runs on a wide range of hardware. The default model is tuned to feel
+fast on a mid-range gaming GPU; a smaller "Lite" variant runs on machines with
+no dedicated GPU at all.
+
+## System
+
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
+| **OS** | Windows 11 (Windows 10 may work, not officially supported) | Windows 11 |
+| **OS (macOS)** | macOS 13.3 (Apple Silicon only) | macOS 14+ |
+| **OS (Linux)** | Community-supported, build from source (CPU only) | - |
+| **RAM** | 8 GB | 16 GB |
+| **Disk** | 4 GB free (default model is ~2.5 GB) | 8 GB free |
+| **GPU** | None - CPU works | DirectX 12 GPU on Windows |
+
+:::note
+**Linux is community-supported.** There are no official Linux downloads: build
+from source (CPU only, no GPU acceleration). Global hotkeys may be unavailable
+there; use Open Mic mode instead. Windows and macOS are the official,
+code-signed builds. See [Download](/download) for details.
+:::
+
+## GPU acceleration
+
+Echophrase auto-detects the fastest available device on first launch - there
+is nothing to configure.
+
+| Platform | Acceleration | What you need |
+|----------|--------------|---------------|
+| **Windows** | DirectML | Any DirectX 12 GPU (NVIDIA, AMD, Intel, Qualcomm) |
+| **macOS** | CoreML / Metal | Apple Silicon, macOS 13.3+ |
+| **Linux** | CPU | Build from source |
+
+:::note
+DirectML is the Windows default: bundled with the
+app (DirectML 1.15.4), works on any vendor's GPU (NVIDIA, AMD, Intel, Qualcomm), and needs no
+drivers beyond your normal GPU driver. There is no CUDA path. See
+[GPU Acceleration](/config/gpu).
+:::
+
+## Supported models
+
+Pulled directly from the desktop app's model registry - these are the exact
+models that ship today.
+
+| Model | Parameters | Min VRAM | Recommended GPU | Realtime speed |
+|-------|------------|----------|-----------------|----------------|
+| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3080 or better | 12× |
+| **Qwen3-ASR 0.6B** *(international, 52 languages)* | 0.6B | 4 GB | RTX 3060 or better | 2-6× |
+| **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | 2-5× |
+| **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | - |
+
+:::tip
+**More models on the way.** Echophrase is model-agnostic, so new backends can
+be added without a rewrite. We're evaluating additional multilingual voice
+models. Want to vote on what ships next?
+[Join the Discord](https://discord.com/invite/Er6NUcx).
+:::

@@ -1,0 +1,58 @@
+---
+title: 离线使用
+description: Echophrase 在没有网络连接时的运作方式
+---
+
+import CardGroup from '~/components/CardGroup.astro';
+import Card from '~/components/Card.astro';
+
+Echophrase 设计为可离线运作。Echophrase 免费且开源，转录**100% 离线且无限制使用** - 无需账号、无需网络连接，永远如此。转录本身完全不需要网络 - 音频在您的 GPU 上本地处理，您的语音永远不会离开您的设备。
+
+:::note
+**唯一的例外是首次运行。** 模型采需求下载，因此您需要连网一次，以取得想使用的模型。
+该模型下载到本机后，转录就再也不会连上网络。默认的 Parakeet-TDT 0.6B v3 约 2.5 GB，
+其他模型请参阅[模型选择](/zh-CN/config/models)。
+:::
+
+:::note
+**遥测呢？** 没有。Echophrase 没有遥测，也没有任何分析：没有使用统计，没有崩溃报告。唯一的网络流量是模型下载和更新检查。详见[无遥测](/zh-CN/privacy/telemetry)。无论是否连网（包含飞行模式），转录运作方式完全相同。
+:::
+
+## 离线可用的功能
+
+<CardGroup cols={2}>
+  <Card title="所有转录功能" icon="microphone">
+    全局快捷键、自动复制到剪贴板、光标处粘贴、切换模型 - 全部离线可用。
+  </Card>
+  <Card title="本地模型" icon="cube">
+    模型下载后完全在您的设备上运行，不会与服务器往返通信。
+  </Card>
+  <Card title="设置与快捷键" icon="gear">
+    所有应用程序设置、快捷键与音频设备选择皆可离线使用。
+  </Card>
+  <Card title="不上传语音" icon="shield-halved">
+    您的音频永远不会传到我们的服务器。即使在线时，转录也是本地进行。
+  </Card>
+</CardGroup>
+
+没有任何需要验证的东西：Echophrase 没有账号、没有登录、没有授权检查、也没有到期日。转录永远不会连接任何服务器，因此不存在任何「上线要求」。**离线、永远、直接就能用。**
+
+## 哪些情况需要连接网络
+
+只有少数几件事会用到网络，且都不会接触您的音频或转录文字：
+
+- 下载您选择的模型（来自 Hugging Face），每个模型一次
+- 启动时的更新检查（直接连接更新 CDN）
+
+其余一切 - 转录、快捷键、设置、光标处粘贴、在已下载的模型间切换 - 都完全不需要网络。
+
+## 相关链接
+
+<CardGroup cols={2}>
+  <Card title="隐私政策" icon="lock" href="/zh-CN/privacy">
+    我们收集与不收集哪些数据的完整说明。
+  </Card>
+  <Card title="模型" icon="cube" href="/zh-CN/config/models">
+    模型下载运作方式与本地保存位置。
+  </Card>
+</CardGroup>

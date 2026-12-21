@@ -1,0 +1,59 @@
+---
+title: Working Offline
+description: How Echophrase behaves without an internet connection
+---
+
+import CardGroup from '~/components/CardGroup.astro';
+import Card from '~/components/Card.astro';
+
+Echophrase is built to work offline - including in airplane mode. Echophrase is free and open source, and transcription is **100% offline and unlimited** - no account and no internet connection required, ever. Transcription itself never needs the internet - audio is processed locally on your GPU, and your voice never leaves your device.
+
+:::note
+**One exception: the first run.** Models are downloaded on demand, so you need an
+internet connection once - to fetch whichever model(s) you want to use. After
+that model is on disk, transcription never touches the network again. The default
+Parakeet-TDT 0.6B v3 is ~2.5 GB; see [Models](/config/models) for the others.
+:::
+
+:::note
+**What about telemetry?** There is none. Echophrase has no telemetry and no analytics: no usage stats, no crash reports. Its only network traffic is model downloads and update checks. See [No Telemetry](/privacy/telemetry). With no internet connection (airplane mode included), transcription works exactly the same.
+:::
+
+## What Works Offline
+
+<CardGroup cols={2}>
+  <Card title="All Transcription" icon="microphone">
+    Every transcription feature - global hotkey, clipboard copy, paste-at-cursor, model switching - works fully offline, in airplane mode too.
+  </Card>
+  <Card title="Local Models" icon="cube">
+    Once a model is downloaded, it runs entirely on your device. No round-trip to a server.
+  </Card>
+  <Card title="Settings & Hotkeys" icon="gear">
+    All app settings, hotkeys, and audio device selection work without any connection.
+  </Card>
+  <Card title="No Voice Upload" icon="shield-halved">
+    Your audio never reaches our servers. Ever. Even when online, transcription is local.
+  </Card>
+</CardGroup>
+
+There is nothing to verify, ever: Echophrase has no account, no login, no license check, and no expiry. Transcription never contacts any server, so there is no online requirement to fall out of compliance with. **It just works, offline, forever.**
+
+## What Needs a Connection
+
+Only a few things use the internet, and none of them touch your audio or transcripts:
+
+- Downloading a model you pick (from Hugging Face), once per model
+- The update check on launch (it talks to the update CDN directly)
+
+Everything else - transcription, hotkeys, settings, paste-at-cursor, switching between downloaded models - works with no connection at all.
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Privacy Policy" icon="lock" href="/privacy">
+    Full details on what data we do and don't collect.
+  </Card>
+  <Card title="Models" icon="cube" href="/config/models">
+    How model downloads work and where they're stored locally.
+  </Card>
+</CardGroup>

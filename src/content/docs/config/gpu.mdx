@@ -1,0 +1,46 @@
+---
+title: GPU Acceleration
+description: How Echophrase picks the fastest device for transcription
+---
+
+
+Echophrase uses ONNX Runtime's automatic device selection to pick the fastest
+available hardware for transcription at runtime. **You don't need to configure
+anything** - the app detects your GPU on first launch and uses it
+automatically.
+
+## Supported Hardware
+
+| Platform | Default Accelerator | What you need |
+|---|---|---|
+| **Windows** | DirectML | Any DirectX 12 GPU (NVIDIA, AMD, Intel) - bundled, no install |
+| **Windows (Copilot+ PC)** | NPU | Snapdragon X or Intel Core Ultra - auto-selected |
+| **macOS** | CoreML (Metal) | Apple Silicon (M1+), macOS 13.3+ |
+| **Linux / WSL** | CPU | Community-supported, build from source |
+
+## Why no CUDA?
+
+DirectML is the default on Windows because the app bundles it (DirectML 1.15.4) and it works on
+every modern GPU regardless of vendor - no driver/toolkit version juggling.
+Echophrase does not use CUDA anywhere, and you do not need the CUDA Toolkit or
+cuDNN. NVIDIA GPUs are fully covered by DirectML on Windows.
+
+The Linux build is CPU-only.
+
+## Verifying GPU Usage
+
+1. Open Echophrase Settings
+2. Look at **GPU Acceleration** - the top line shows the active device
+   (for example: "Active: Using DirectML (NVIDIA GeForce RTX 3080)")
+3. Transcribe a clip and confirm the transcription is fast
+
+If the active device says "Using CPU" but you have a DirectX 12 GPU
+installed, see [GPU Troubleshooting](/troubleshooting/gpu).
+
+## Troubleshooting
+
+If GPU acceleration isn't working:
+
+- Update your GPU drivers to the latest from the vendor (NVIDIA / AMD / Intel)
+- Confirm your GPU supports DirectX 12 (most cards from 2015 onwards do)
+- Check [GPU Troubleshooting](/troubleshooting/gpu) for platform-specific help
