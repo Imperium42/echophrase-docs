@@ -136,6 +136,7 @@ export default defineConfig({
 								'developers/decisions/0005-in-memory-capture',
 								'developers/decisions/0006-open-source',
 								'developers/decisions/0007-cli-binary-name',
+								'developers/decisions/0008-tauri-2-13-rust-1-94',
 							],
 						},
 					],
