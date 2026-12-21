@@ -56,6 +56,30 @@ Echophrase 最常见问题的快速修复方法。
 
 </details>
 
+## 内存占用
+
+<details>
+<summary>任务管理器显示 Echophrase 闲置时占用好几 GB 内存</summary>
+
+这里容易把两个不同的数字混在一起（Windows，已开启 GPU 加速）：
+
+- **提交大小约 3 GB 属于正常。** 默认模型加载到 GPU 后，Windows 会为模型放在
+  显存里的全部内容预留后备空间。这只是预留，不是实际使用的 RAM。任务管理器的
+  **提交大小**一栏和部分内存工具显示的就是这个数字。
+- **实际使用的内存应该只有几百 MB。** 也就是任务管理器默认的**内存**一栏。
+
+如果闲置时**内存**一栏本身明显超过 1 GB，请检查是否有其他程序占满了显存
+（游戏、图像生成工具、本地 AI 模型）。显存不足时，Windows 可能会把语音模型的
+一部分从显存移到普通 RAM。我们见过这种情况让 Echophrase 升到约 1.4 GB。
+
+1. 关闭或卸载占满显存的程序，然后重启 Echophrase
+2. 打开设置 → 优化 → **卸载模型 - 闲置 X 分钟**，让 Echophrase 在你不听写时
+   把内存还回去
+3. 如果没有其他程序使用 GPU 时仍然偏高，请到
+   [Discord](https://discord.com/invite/Er6NUcx) 分享 `Echophrase.log`
+
+</details>
+
 ## 仍需要帮助？
 
 - 查看 [GPU 故障排除](/zh-CN/troubleshooting/gpu)以解决显卡问题

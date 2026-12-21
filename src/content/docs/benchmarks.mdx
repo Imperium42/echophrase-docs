@@ -77,6 +77,16 @@ The initial rise is a **one-time warm-up buffer/cache** that plateaus and
 stays flat regardless of how many phrases follow - a sustainable, always-ready
 footprint rather than one that degrades over a session.
 
+### Committed memory is not RAM in use
+
+The RAM figures above are memory in use (Task Manager's **Memory** column).
+On Windows with the model on the GPU, the **Commit size** column reads far
+higher: about **3.1 GB** on Echophrase 1.4.1 (measured 2026-12-21, RTX 5080).
+Most of that is space Windows reserves as a backup for the model's video
+memory. It is not RAM in use. If other apps fill your video memory, part of the
+model can end up in regular RAM instead; see
+[Memory Use](/troubleshooting/common-issues#memory-use) in Common Issues.
+
 ## Methodology
 
 :::note

@@ -56,6 +56,34 @@ Quick fixes for the most common Echophrase problems.
 
 </details>
 
+## Memory Use
+
+<details>
+<summary>Task Manager shows Echophrase using several GB of memory while idle</summary>
+
+Two different numbers get mixed up here (Windows, with GPU acceleration on):
+
+- **Commit size of about 3 GB is expected.** With the default model loaded on
+  the GPU, Windows reserves backup space for everything the model holds in
+  video memory. It is a reservation, not RAM in use. Task Manager's
+  **Commit size** column and some memory tools show this number.
+- **Memory in use should be a few hundred MB.** That is Task Manager's default
+  **Memory** column.
+
+If the **Memory** column itself is well over 1 GB while idle, check whether
+other apps are filling your video memory (games, image generators, local AI
+models). When video memory runs out, Windows can move part of the speech model
+out of video memory and into regular RAM. We have seen this raise Echophrase to
+about 1.4 GB.
+
+1. Close or unload whatever is filling video memory, then restart Echophrase
+2. Turn on Settings → Optimization → **Unload model - Idle for X mins**, so
+   Echophrase gives its memory back while you are not dictating
+3. If it stays high with nothing else using the GPU, share `Echophrase.log` on
+   [Discord](https://discord.com/invite/Er6NUcx)
+
+</details>
+
 ## Still Need Help?
 
 - Check [GPU Troubleshooting](/troubleshooting/gpu) for graphics issues
