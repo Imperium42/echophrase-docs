@@ -17,10 +17,12 @@ echophrase-mono monorepo. Migrated from Mintlify in 2026-12.
 on the Coolify host. Coolify-host rules (SSH logging, env diff before deploy) live in
 `../../coolify/CLAUDE.md` - read it before touching the server.
 
-> **Cutover status:** the Starlight site is staged; `docs.echophrase.com` still points at
-> Mintlify until the DNS cutover is done. Until then, Mintlify's GitHub App still watches
-> `main`, and a push to `main` without `docs.json` makes its deploy fail (the last good
-> Mintlify build keeps serving). Remove the Mintlify GitHub App after cutover.
+Live since 2026-12-21: Coolify app `echophrase-docs` (`mscaqzwrwyb6uxx2i4i9vgvs`) builds `main`.
+`docs.echophrase.com` is a **proxied** Cloudflare A record to the Coolify host; TLS is the zone's
+Origin CA cert at the origin (Full strict), not Let's Encrypt. Keep it proxied: the zone sends HSTS
+with includeSubDomains, so a grey-cloud record would be a hard browser error. Cloudflare edge-caches
+HTML for 60s, so a deploy can take a minute to show. Rollback DNS details are in
+`../../cloudflare/cloudflare-change-log.md`.
 
 ## Development Commands
 
@@ -46,7 +48,7 @@ docker build -t echophrase-docs . && docker run --rm -p 3051:80 echophrase-docs
 | `src/components/Card*.astro` | Mintlify-style `<Card>` / `<CardGroup>` (Font Awesome icons, optional `href`) |
 | `src/pages/[...slug].md.ts` | Serves each page's Markdown at `<page>.md` (e.g. `/cli.md`) for AI agents |
 | `src/styles/custom.css` | Brand colours and card styles |
-| `public/` | Static files served at the root (favicon) |
+| `public/` | Static files served at the root: favicon, `og-image.png` (social card, same as echophrase.com) |
 
 `starlight-llms-txt` generates `/llms.txt`, `/llms-full.txt` and `/llms-small.txt`;
 `echophrase.com/llms.txt` links to them and to the `.md` pages. Don't remove either.

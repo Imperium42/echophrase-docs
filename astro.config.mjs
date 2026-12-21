@@ -14,13 +14,14 @@ export default defineConfig({
 	site: 'https://docs.echophrase.com',
 	redirects: {
 		// Mintlify served the first page at each locale root; Starlight has no page there.
-		'/': '/introduction',
-		'/zh-Hant': '/zh-Hant/introduction',
-		'/zh-CN': '/zh-CN/introduction',
+		// In production nginx answers these with real 301s first (see nginx.conf).
+		'/': '/introduction/',
+		'/zh-Hant': '/zh-Hant/introduction/',
+		'/zh-CN': '/zh-CN/introduction/',
 		// /mcp was the MCP page's URL before it moved to /mcp-server.
-		'/mcp': '/mcp-server',
-		'/zh-Hant/mcp': '/zh-Hant/mcp-server',
-		'/zh-CN/mcp': '/zh-CN/mcp-server',
+		'/mcp': '/mcp-server/',
+		'/zh-Hant/mcp': '/zh-Hant/mcp-server/',
+		'/zh-CN/mcp': '/zh-CN/mcp-server/',
 	},
 	integrations: [
 		starlight({
