@@ -46,11 +46,13 @@ docker build -t echophrase-docs . && docker run --rm -p 3051:80 echophrase-docs
 | `src/content/docs/zh-Hant/`, `zh-CN/` | Chinese translations, same relative paths as English |
 | `src/content.config.ts` | Docs collection. `generateId` keeps path case so `/zh-Hant/...` URLs stay mixed-case |
 | `src/components/Card*.astro` | Mintlify-style `<Card>` / `<CardGroup>` (Font Awesome icons, optional `href`) |
+| `src/components/Search.astro` | Starlight's search plus an idle-time preload of the Pagefind index |
 | `src/pages/[...slug].md.ts` | Serves each page's Markdown at `<page>.md` (e.g. `/cli.md`) for AI agents |
 | `src/styles/custom.css` | Brand colours and card styles |
 | `public/` | Static files served at the root: favicon, `og-image.png` (social card, same as echophrase.com) |
 
 `starlight-llms-txt` generates `/llms.txt`, `/llms-full.txt` and `/llms-small.txt`;
+`src/middleware.ts` appends a list of every English page's `.md` URL to `/llms.txt`;
 `echophrase.com/llms.txt` links to them and to the `.md` pages. Don't remove either.
 
 ## Writing Content
