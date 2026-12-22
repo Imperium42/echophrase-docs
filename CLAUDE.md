@@ -20,8 +20,9 @@ on the Coolify host. Coolify-host rules (SSH logging, env diff before deploy) li
 Live since 2026-12-21: Coolify app `echophrase-docs` (`mscaqzwrwyb6uxx2i4i9vgvs`) builds `main`.
 `docs.echophrase.com` is a **proxied** Cloudflare A record to the Coolify host; TLS is the zone's
 Origin CA cert at the origin (Full strict), not Let's Encrypt. Keep it proxied: the zone sends HSTS
-with includeSubDomains, so a grey-cloud record would be a hard browser error. Cloudflare edge-caches
-HTML for 60s, so a deploy can take a minute to show. Rollback DNS details are in
+with includeSubDomains, so a grey-cloud record would be a hard browser error. Cloudflare caches
+pages for 5 min at the edge and 60s in browsers, so a deploy can take a few minutes to show. Pagefind's
+content-hashed files are cached for 30 days at the edge. Rollback DNS details are in
 `../../cloudflare/cloudflare-change-log.md`.
 
 ## Development Commands
