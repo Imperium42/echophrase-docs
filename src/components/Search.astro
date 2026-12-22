@@ -1,0 +1,33 @@
+---
+// Starlight's search, plus a warm-up. Pagefind otherwise starts loading only once the
+// search box is focused: pagefind.js, then its index list, then WASM + metadata, one after
+// another. Each step is a ~1s round trip to the origin whenever Cloudflare's edge is cold.
+import Default from '@astrojs/starlight/components/Search.astro';
+---
+
+<Default><slot /></Default>
+
+<script>
+	/** Load Pagefind and the index for this page's language, so the first search is ready. */
+	const warmSearch = async () => {
+		// A variable keeps Vite from resolving a file that only exists after the build.
+		const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pagefind.js`;
+		try {
+			// Same module URL as Starlight's search UI, so both share one instance.
+			const pagefind = await import(/* @vite-ignore */ url);
+			await pagefind.init();
+		} catch (error) {
+			// Not fatal: the search UI loads Pagefind itself when it is opened.
+			console.warn('Search warm-up failed', error);
+		}
+	};
+
+	const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+	// The index only exists in production builds; respect the visitor's data-saver setting.
+	if (import.meta.env.PROD && !connection?.saveData) {
+		const onIdle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1));
+		const schedule = () => onIdle(() => void warmSearch());
+		if (document.readyState === 'complete') schedule();
+		else window.addEventListener('load', schedule, { once: true });
+	}
+</script>

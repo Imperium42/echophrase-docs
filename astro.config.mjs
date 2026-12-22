@@ -41,6 +41,8 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://docs.echophrase.com/og-image.png' } },
 			],
+			// Preloads the search index while the page is idle.
+			components: { Search: './src/components/Search.astro' },
 			customCss: ['./src/styles/custom.css'],
 			// /llms.txt, /llms-full.txt, /llms-small.txt (Mintlify generated these; echophrase.com/llms.txt links them).
 			plugins: [starlightLlmsTxt()],
