@@ -4,7 +4,7 @@ description: How audio is captured, resampled and routed in memory through crate
 ---
 
 
-All audio handling flows through one shared crate, `crates/echo-audio`, a member of the cargo workspace alongside `src-tauri` and `cli`. Live capture is **fully in memory** on every platform: there are no temporary WAV files in the recording path. The reasoning is in [ADR 0005](/developers/decisions/0005-in-memory-capture).
+All audio handling flows through one shared crate, `crates/echo-audio`, a member of the cargo workspace alongside `src-tauri` and `cli`. Live capture is **fully in memory** on every platform: there are no temporary WAV files in the recording path. The reasoning is in [ADR 0005](/developers/decisions/0005-in-memory-capture/).
 
 ## Rules
 
@@ -74,7 +74,7 @@ The standalone `echophrase` CLI still uses `cpal` and ALSA directly.
 
 ## Normalization
 
-Two normalizers exist, for different jobs. See [Audio normalization](/developers/deep-dives/audio-normalization) for the Whisper details.
+Two normalizers exist, for different jobs. See [Audio normalization](/developers/deep-dives/audio-normalization/) for the Whisper details.
 
 - `echo_audio` provides peak normalization for the canonical 16 kHz form (used by the CLI `transcode` command, which has `--no-normalize`).
 - The Candle Whisper path applies its own amplify-only normalization, because Whisper is not scale invariant.
@@ -93,6 +93,6 @@ sleep 5
 pbpaste   # the app pastes the transcript, so the clipboard holds the proof
 ```
 
-`key code 105` is F13, the remapped Dictation key and the default macOS record hotkey (shown as "F5" in the UI; see [macOS dictation key](/developers/deep-dives/macos-dictation-key)). `say` plays through the speakers and the microphone picks it up, so real audio goes through the real capture stack. To assert in-memory behavior, check that stdout has no temp-file lines and no new `*.wav` appears under the app data or temp directories during the cycle.
+`key code 105` is F13, the remapped Dictation key and the default macOS record hotkey (shown as "F5" in the UI; see [macOS dictation key](/developers/deep-dives/macos-dictation-key/)). `say` plays through the speakers and the microphone picks it up, so real audio goes through the real capture stack. To assert in-memory behavior, check that stdout has no temp-file lines and no new `*.wav` appears under the app data or temp directories during the cycle.
 
 Requirements: the dev app running, microphone and accessibility permission granted to the terminal, and speakers audible to the microphone. Fixture-based tests are described in `tests/audio/CLAUDE.md`.

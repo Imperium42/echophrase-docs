@@ -4,7 +4,7 @@ description: How the CLI (`echophrase-cli`), its MCP mode and the desktop app's 
 ---
 
 
-This page covers how the pieces are built. For using them, see the user-facing [CLI](/cli) and [MCP Server](/mcp-server) pages; the flag-by-flag reference is `cli/docs/cli.md` in the repo.
+This page covers how the pieces are built. For using them, see the user-facing [CLI](/cli/) and [MCP Server](/mcp-server/) pages; the flag-by-flag reference is `cli/docs/cli.md` in the repo.
 
 ## What it is
 
@@ -26,7 +26,7 @@ State and coordination are file based (no OS signals), identical on Linux, macOS
 
 Modules in `cli/src/`:
 
-- `recorder.rs` - capture glue. The audio logic lives in `echo_audio` (see [Audio pipeline](/developers/architecture/audio-pipeline)); the CLI does not carry its own resample or WAV code.
+- `recorder.rs` - capture glue. The audio logic lives in `echo_audio` (see [Audio pipeline](/developers/architecture/audio-pipeline/)); the CLI does not carry its own resample or WAV code.
 - `session.rs`, `paths.rs` - session and stop-flag state, filesystem layout.
 - `cli.rs` - clap argument shapes.
 - `ops.rs` - structured, printless core logic (`RecordStarted`, `StopResult`, `StatusResult`, `TranscodeResult`). Both `commands/*.rs` (the CLI, which prints text) and `commands/mcp.rs` (the MCP tools, which return JSON) call into it, so the two front ends cannot drift.
@@ -70,7 +70,7 @@ Key files: `src-tauri/src/ipc/mod.rs` (`spawn`, `clear_token_best_effort`, shutd
 
 ## Testing
 
-See [Testing](/developers/testing#cli-crate) for the commands. App-side, `src-tauri/src/ipc/server.rs` unit-tests auth (missing or wrong token), path validation (missing file, non-`.wav` file), the health route and success and error responses from an **injected** transcribe closure, so no GPU or model is needed.
+See [Testing](/developers/testing/#cli-crate) for the commands. App-side, `src-tauri/src/ipc/server.rs` unit-tests auth (missing or wrong token), path validation (missing file, non-`.wav` file), the health route and success and error responses from an **injected** transcribe closure, so no GPU or model is needed.
 
 ## Roadmap
 

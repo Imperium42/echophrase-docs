@@ -11,7 +11,7 @@ description: Why the workspace patches tray-icon to give the Windows tray icon a
 
 After a Scoop update the tray icon fell back into the hidden overflow even though the user had pinned it. Windows keys the "always show" flag on the icon's identity, which without a GUID is the exe path. Scoop installs each version in its own directory, so every update looks like a new icon. A GUID identity survives path changes only when both binaries are signed by the same publisher.
 
-Tauri's `tray-icon` crate did not support a GUID identity. Details are in [Windows tray icon identity](/developers/deep-dives/windows-tray-icon).
+Tauri's `tray-icon` crate did not support a GUID identity. Details are in [Windows tray icon identity](/developers/deep-dives/windows-tray-icon/).
 
 ## Decision
 

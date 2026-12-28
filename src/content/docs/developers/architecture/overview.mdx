@@ -18,7 +18,7 @@ Where this section and the code disagree, the code wins. The repo's `CLAUDE.md` 
 | Backend | Tauri 2 (Rust 2024 edition) |
 | ML inference | Candle (Whisper, safetensors), ONNX Runtime via `ort`, `parakeet-rs` |
 | Audio | `crates/echo-audio` (shared capture, resampling, WAV I/O) and a self-implemented Silero VAD V5 |
-| GPU | DirectML (Windows), CoreML/Metal (macOS), CPU (Linux/WSL). No CUDA; see [ADR 0001](/developers/decisions/0001-no-cuda) |
+| GPU | DirectML (Windows), CoreML/Metal (macOS), CPU (Linux/WSL). No CUDA; see [ADR 0001](/developers/decisions/0001-no-cuda/) |
 | Build | Vite and Bun |
 
 ## Cargo workspace
@@ -78,11 +78,11 @@ Real-time updates (download progress, VAD status) use Tauri's event system.
 
 ## Speech-to-text pipeline
 
-1. **Recording.** The Rust `AudioRecorder` (built on `echo-audio` and `cpal`) captures 16 kHz mono f32 chunks in memory on every platform. See [Audio pipeline](/developers/architecture/audio-pipeline).
-2. **VAD (optional).** Silero VAD V5 detects speech segments. See [Silero VAD V5](/developers/deep-dives/silero-vad-v5).
+1. **Recording.** The Rust `AudioRecorder` (built on `echo-audio` and `cpal`) captures 16 kHz mono f32 chunks in memory on every platform. See [Audio pipeline](/developers/architecture/audio-pipeline/).
+2. **VAD (optional).** Silero VAD V5 detects speech segments. See [Silero VAD V5](/developers/deep-dives/silero-vad-v5/).
 3. **Backend selection.** The `TranscriptionBackend` trait dispatches to the active ML backend.
 4. **Preprocessing.** Audio becomes a mel spectrogram: 80 bins for Whisper, 128 for Parakeet.
-5. **Inference.** DirectML on Windows, CoreML/Metal on macOS, CPU on Linux/WSL. See [GPU and models](/developers/architecture/gpu-and-models).
+5. **Inference.** DirectML on Windows, CoreML/Metal on macOS, CPU on Linux/WSL. See [GPU and models](/developers/architecture/gpu-and-models/).
 6. **Output.** The transcript goes to the clipboard or is pasted at the cursor.
 
 ## Trait-based backends
@@ -121,7 +121,7 @@ Settings live in `settings.yaml`, modelled by `AppSettings` in `src-tauri/src/se
 
 The tray icon (`src-tauri/src/setup/tray.rs`, `src-tauri/src/tray_status.rs`) is the app's lifecycle anchor and a status indicator.
 
-**Close to tray.** The window's close button hides the window instead of exiting. The process, the recorder and the global hotkeys keep running. Hidden-window recording is intentional: nothing in the frontend or backend stops a recording when the window hides or loses focus. The only way out is the tray menu's **Quit**, which goes through `shutdown::force_exit` ([ADR 0003](/developers/decisions/0003-force-exit-on-windows)).
+**Close to tray.** The window's close button hides the window instead of exiting. The process, the recorder and the global hotkeys keep running. Hidden-window recording is intentional: nothing in the frontend or backend stops a recording when the window hides or loses focus. The only way out is the tray menu's **Quit**, which goes through `shutdown::force_exit` ([ADR 0003](/developers/decisions/0003-force-exit-on-windows/)).
 
 **Tray menu.** **Show**, **Start Recording** / **Stop Recording** (the label follows state), and **Quit**. Double-clicking the icon restores the window.
 
@@ -133,8 +133,8 @@ The tray icon (`src-tauri/src/setup/tray.rs`, `src-tauri/src/tray_status.rs`) is
 | Recording | Red dot, bottom right | `Echophrase (Recording)` |
 | Transcribing | Yellow dot, bottom right | `Echophrase (Transcribing)` |
 
-At startup `icons/32x32.png` is decoded once and two RGBA copies with anti-aliased dots are composited. State changes are driven from `commands/recording.rs`: starting a recording sets Recording, stopping sets Idle, and stop-and-transcribe sets Transcribing and returns to Idle on every exit path through an RAII `StatusGuard`, so errors and panics still reset the tray. Open-mic mode stays Recording for the whole session. On Windows the icon carries a fixed GUID; see [Windows tray icon](/developers/deep-dives/windows-tray-icon).
+At startup `icons/32x32.png` is decoded once and two RGBA copies with anti-aliased dots are composited. State changes are driven from `commands/recording.rs`: starting a recording sets Recording, stopping sets Idle, and stop-and-transcribe sets Transcribing and returns to Idle on every exit path through an RAII `StatusGuard`, so errors and panics still reset the tray. Open-mic mode stays Recording for the whole session. On Windows the icon carries a fixed GUID; see [Windows tray icon](/developers/deep-dives/windows-tray-icon/).
 
 ## Platform notes
 
-The app also handles: a macOS dictation-key takeover ([deep dive](/developers/deep-dives/macos-dictation-key)), a WSL capture path ([Audio pipeline](/developers/architecture/audio-pipeline#wsl-capture-parec)) and a localhost IPC server for the CLI ([CLI and MCP](/developers/architecture/cli-and-mcp)).
+The app also handles: a macOS dictation-key takeover ([deep dive](/developers/deep-dives/macos-dictation-key/)), a WSL capture path ([Audio pipeline](/developers/architecture/audio-pipeline/#wsl-capture-parec)) and a localhost IPC server for the CLI ([CLI and MCP](/developers/architecture/cli-and-mcp/)).

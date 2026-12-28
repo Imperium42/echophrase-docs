@@ -29,11 +29,11 @@ bun run tauri:dev:mac      # force macOS (Apple Silicon)
 bun run tauri:build        # production build
 ```
 
-Production bundles land in `src-tauri/target/release/bundle/`. Windows builds bundle DirectML at build time, macOS builds use CoreML, and Linux builds run on CPU. See [GPU and models](/developers/architecture/gpu-and-models).
+Production bundles land in `src-tauri/target/release/bundle/`. Windows builds bundle DirectML at build time, macOS builds use CoreML, and Linux builds run on CPU. See [GPU and models](/developers/architecture/gpu-and-models/).
 
 ## ONNX Runtime staging
 
-Echophrase loads ONNX Runtime dynamically (see [ADR 0002](/developers/decisions/0002-ort-load-dynamic)), so the runtime library has to be on disk before the app starts. You do not do this by hand. `scripts/ensure-ort.mjs` runs before every `tauri:dev*` and `tauri:build*` command, and standalone as `bun run setup:ort`.
+Echophrase loads ONNX Runtime dynamically (see [ADR 0002](/developers/decisions/0002-ort-load-dynamic/)), so the runtime library has to be on disk before the app starts. You do not do this by hand. `scripts/ensure-ort.mjs` runs before every `tauri:dev*` and `tauri:build*` command, and standalone as `bun run setup:ort`.
 
 It is the only place the ORT version and the NuGet SHA-256 hashes live. It verifies each package hash before extracting (a mismatch fails loudly and stages nothing), and it is a fast no-op when the staged files still match the stamp in `.ort/stamps/`.
 
@@ -78,7 +78,7 @@ Windows Hyper-V silently reserves random port ranges, and the reservations move.
 <summary>macOS dev-tool shortcuts and hotkey notes</summary>
 
 - `F5` does nothing on macOS in the dev app: the function-key row is reserved by the OS. Use `Ctrl + Shift + R` (a cache-clearing hard refresh) with the window focused. Use the literal Control key; Cmd-modified combos are swallowed by the responder chain before the web view sees them.
-- `ctrl` in a stored hotkey maps to Tauri's `CommandOrControl`, which resolves to Cmd on macOS. The default `ctrl+shift+space` therefore fires as Shift+Cmd+Space, and the UI shows Mac glyphs. The macOS default hotkey is the dictation key; see [macOS dictation key](/developers/deep-dives/macos-dictation-key).
+- `ctrl` in a stored hotkey maps to Tauri's `CommandOrControl`, which resolves to Cmd on macOS. The default `ctrl+shift+space` therefore fires as Shift+Cmd+Space, and the UI shows Mac glyphs. The macOS default hotkey is the dictation key; see [macOS dictation key](/developers/deep-dives/macos-dictation-key/).
 
 </details>
 <details>
@@ -123,7 +123,7 @@ Development builds on Linux and WSL run with `--no-default-features`. The only o
 
 ## WSL
 
-WSL2 works as a CPU-only development environment. There is no GPU setup: no NVIDIA driver, CUDA Toolkit, cuDNN or GCC pin is needed (see [ADR 0001](/developers/decisions/0001-no-cuda)). Follow the Linux package list above, then:
+WSL2 works as a CPU-only development environment. There is no GPU setup: no NVIDIA driver, CUDA Toolkit, cuDNN or GCC pin is needed (see [ADR 0001](/developers/decisions/0001-no-cuda/)). Follow the Linux package list above, then:
 
 ```bash
 bun run tauri:dev:wsl
@@ -139,7 +139,7 @@ WSLg exposes the Windows microphone as a PulseAudio source (`RDPSource` on `/mnt
 sudo apt install pulseaudio-utils
 ```
 
-The design is in [Audio pipeline](/developers/architecture/audio-pipeline#wsl-capture-parec). The standalone `echophrase` CLI still uses `cpal` directly, so `cargo run -p echophrase-cli -- record` on WSL can additionally need `libasound2-plugins` and an ALSA default that points at PulseAudio.
+The design is in [Audio pipeline](/developers/architecture/audio-pipeline/#wsl-capture-parec). The standalone `echophrase` CLI still uses `cpal` directly, so `cargo run -p echophrase-cli -- record` on WSL can additionally need `libasound2-plugins` and an ALSA default that points at PulseAudio.
 
 ### Rendering tearing
 
@@ -166,4 +166,4 @@ The backend treats the environment as WSL if `WSL_DISTRO_NAME` or `WSL_INTEROP` 
 
 ## Checks before a PR
 
-See [Testing](/developers/testing) and [Contributing](/developers/contributing).
+See [Testing](/developers/testing/) and [Contributing](/developers/contributing/).

@@ -34,4 +34,4 @@ The tray's Quit item, the window command that closes the app, SIGINT and SIGTERM
 - New code that needs shutdown work must hook into `force_exit`; relying on `Drop` or on Tauri's exit events will not run.
 - Do not replace this with `std::process::exit`, `app.exit` or `RunEvent::Exit` without re-testing quit on every platform.
 
-Related: [Architecture overview](/developers/architecture/overview#system-tray-and-lifecycle), [macOS dictation key](/developers/deep-dives/macos-dictation-key).
+Related: [Architecture overview](/developers/architecture/overview/#system-tray-and-lifecycle), [macOS dictation key](/developers/deep-dives/macos-dictation-key/).

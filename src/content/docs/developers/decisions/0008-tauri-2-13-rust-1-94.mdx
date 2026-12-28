@@ -17,7 +17,7 @@ Real exposure was low: the updater only opens a zip on Windows, only for a zip p
 
 Two things made the upgrade more than a version bump:
 
-- Tauri 2.13 needs `tray-icon` 0.27, and the workspace patched `tray-icon` 0.24.2 (see [0004](/developers/decisions/0004-tray-icon-fork)).
+- Tauri 2.13 needs `tray-icon` 0.27, and the workspace patched `tray-icon` 0.24.2 (see [0004](/developers/decisions/0004-tray-icon-fork/)).
 - The new crates raise the compiler floor. Tauri 2.13 needs Rust 1.92, and `tauri-plugin-dialog` 2.9 and `tauri-plugin-fs` 2.8 need 1.94.
 
 ## Decision
@@ -31,7 +31,7 @@ The `tray-icon` fork stays, rebased: branch `echophrase/0.27.0-guid` is `tray-ic
 - **Breaking for contributors:** building needs Rust 1.94 or newer (`rustup update stable`). The old declared floor was 1.89 and was never verified by a build on that version; neither is 1.94. CI builds on the latest stable.
 - No change to the Linux system packages: the new crates still use `webkit2gtk-4.1`, `libsoup-3.0` and `gtk+-3.0`.
 - The updater changed behavior between 2.12 and 2.14: it verifies the package bytes again before installing, uses a stricter signature library, and on macOS swaps the app bundle atomically so a failed install no longer deletes the installed app. The first release on this version must be tested with a real update on Windows and macOS.
-- The three Tauri and tao workarounds in `KNOWN_ISSUES.md` were re-checked against the new versions and all stay. In particular tao 0.38 still delivers the loop-destroyed event before its own `process::exit` on Windows session end, so the force-exit from [0003](/developers/decisions/0003-force-exit-on-windows) still runs first.
+- The three Tauri and tao workarounds in `KNOWN_ISSUES.md` were re-checked against the new versions and all stay. In particular tao 0.38 still delivers the loop-destroyed event before its own `process::exit` on Windows session end, so the force-exit from [0003](/developers/decisions/0003-force-exit-on-windows/) still runs first.
 - Every future Tauri upgrade that changes the `tray-icon` version needs the two fork commits redone on the new tag, until Tauri exposes the GUID attribute.
 
 ## Alternatives considered

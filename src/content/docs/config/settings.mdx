@@ -10,7 +10,7 @@ Open settings from the gear icon in the main window. Settings are organized into
 
 - **Input Device**: pick your microphone, or leave it on System Default
 - **Recording Mode**: **Push to Talk** (default) or **Open Mic** - see
-  [Input Modes](/features/modes)
+  [Input Modes](/features/modes/)
 - **Open Mic Threshold** (0-100%): only shown in **Open Mic** mode. The minimum voice
   level for open mic to start recording. Use **Test** to watch a live audio meter.
   Turns red and warns you past 80%, since a high threshold can miss quiet or
@@ -39,12 +39,12 @@ ESC and Spacebar also work as recording toggles when the app window is focused.
 View and change the active transcription model. Shows your detected GPU and the active model. Click **Change** to browse and download other models.
 
 :::note
-Every model is available to everyone. See [Model Selection](/config/models) for what each one is good at.
+Every model is available to everyone. See [Model Selection](/config/models/) for what each one is good at.
 :::
 
 ## Custom Model
 
-Bring your own ONNX transcription model - import a local `.onnx` file or pull one straight from a HuggingFace repo URL. Echophrase validates the model before switching to it. See [Custom Models](/features/custom-models) for supported formats and where to find models.
+Bring your own ONNX transcription model - import a local `.onnx` file or pull one straight from a HuggingFace repo URL. Echophrase validates the model before switching to it. See [Custom Models](/features/custom-models/) for supported formats and where to find models.
 
 ## Transform Model
 
@@ -67,7 +67,7 @@ You can force a specific provider if you need to:
 :::note
 DirectML covers NVIDIA, AMD, and Intel GPUs on Windows with no
 driver/toolkit version juggling, so it is the default. There is no CUDA option.
-See [GPU Acceleration](/config/gpu).
+See [GPU Acceleration](/config/gpu/).
 :::
 
 :::note
@@ -122,10 +122,10 @@ In rare environments where OS scaling can't be detected reliably, Auto falls bac
 ## MCP Server
 
 Enable this toggle to let AI agents (like Claude Code) drive Echophrase's
-recording and transcription through the [CLI's MCP server](/mcp-server) mode. Off by
+recording and transcription through the [CLI's MCP server](/mcp-server/) mode. Off by
 default. The desktop app must stay
 running for the whole agent session, since it owns the loaded transcription
-model. See [CLI](/cli) and [MCP Server](/mcp-server) for the full tool list and setup.
+model. See [CLI](/cli/) and [MCP Server](/mcp-server/) for the full tool list and setup.
 
 ## Data
 

@@ -30,6 +30,6 @@ Route all audio through one shared crate, `crates/echo-audio`:
 
 - No temp WAV files in the live recording path, and no cleanup of them.
 - Audio math is never re-implemented outside `echo-audio`.
-- `cpal`'s Linux host is ALSA only, so WSL needs a runtime `parec` branch feeding the same chunker (see [Audio pipeline](/developers/architecture/audio-pipeline#wsl-capture-parec)).
+- `cpal`'s Linux host is ALSA only, so WSL needs a runtime `parec` branch feeding the same chunker (see [Audio pipeline](/developers/architecture/audio-pipeline/#wsl-capture-parec)).
 - Samples for the whole recording are held in memory until it ends.
 - macOS needs an explicit microphone-permission request before capture starts.

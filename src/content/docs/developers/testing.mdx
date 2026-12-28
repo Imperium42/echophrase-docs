@@ -60,7 +60,7 @@ cargo test
 cargo test --no-default-features  # must also pass without cpal
 ```
 
-The CLI suite covers the pure audio helpers, path resolution (via `ECHOPHRASE_HOME`), session round-trips, the `ops` layer and integration tests that drive the real binary through `transcode`, the MCP server and `transcribe`. The `transcribe` tests stand up a fake local HTTP server in place of the desktop app. Tests that mutate the environment are serialized because `ECHOPHRASE_HOME` is process-global. See [CLI and MCP internals](/developers/architecture/cli-and-mcp).
+The CLI suite covers the pure audio helpers, path resolution (via `ECHOPHRASE_HOME`), session round-trips, the `ops` layer and integration tests that drive the real binary through `transcode`, the MCP server and `transcribe`. The `transcribe` tests stand up a fake local HTTP server in place of the desktop app. Tests that mutate the environment are serialized because `ECHOPHRASE_HOME` is process-global. See [CLI and MCP internals](/developers/architecture/cli-and-mcp/).
 
 ## Code quality
 
@@ -77,7 +77,7 @@ cd src-tauri && cargo fmt
 
 `tests/audio/` holds fixture WAVs (for example `test-1-2.wav`) and its own notes in `tests/audio/CLAUDE.md`.
 
-On macOS you can verify the whole record -> transcribe -> paste pipeline with no human interaction, using the speakers as the audio source. See [Audio pipeline](/developers/architecture/audio-pipeline#hands-free-end-to-end-test).
+On macOS you can verify the whole record -> transcribe -> paste pipeline with no human interaction, using the speakers as the audio source. See [Audio pipeline](/developers/architecture/audio-pipeline/#hands-free-end-to-end-test).
 
 ## Manual QA for the CLI `transcribe` path
 

@@ -15,7 +15,7 @@ Microsoft's rule ([NOTIFYICONDATA troubleshooting](https://learn.microsoft.com/w
 ## What the app does
 
 1. **Fixed GUID.** `src-tauri/src/setup/tray.rs` defines `TRAY_ICON_GUID` and passes it to `tray_icon::set_default_guid` before the icon is built. Never change it, and never reuse it for a second icon.
-2. **Patched `tray-icon`.** Tauri's crate does not support `guidItem`. The workspace `Cargo.toml` has a `[patch.crates-io]` entry that points `tray-icon` at a fork pinned to a commit. The fork is `tray-icon` 0.24.2 plus upstream PR [tauri-apps/tray-icon#366](https://github.com/tauri-apps/tray-icon/pull/366) plus a process-wide `set_default_guid`, which is needed because Tauri's `TrayIconBuilder` does not pass new attributes through. Drop the patch once the PR ships and Tauri exposes `with_guid`. See [ADR 0004](/developers/decisions/0004-tray-icon-fork).
+2. **Patched `tray-icon`.** Tauri's crate does not support `guidItem`. The workspace `Cargo.toml` has a `[patch.crates-io]` entry that points `tray-icon` at a fork pinned to a commit. The fork is `tray-icon` 0.24.2 plus upstream PR [tauri-apps/tray-icon#366](https://github.com/tauri-apps/tray-icon/pull/366) plus a process-wide `set_default_guid`, which is needed because Tauri's `TrayIconBuilder` does not pass new attributes through. Drop the patch once the PR ships and Tauri exposes `with_guid`. See [ADR 0004](/developers/decisions/0004-tray-icon-fork/).
 3. **Signed app exe.** When signing is configured, the release build signs `echophrase.exe` itself (through the Windows bundle's `signCommand`), not only the installer. Without that, the GUID would not help across path changes.
 
 ## Checking a machine

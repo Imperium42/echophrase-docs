@@ -26,13 +26,13 @@ bun install
 bun run tauri:dev
 ```
 
-Use **Bun** for JavaScript tooling, never npm or yarn. Per-OS prerequisites are on the [Building from source](/developers/building) page.
+Use **Bun** for JavaScript tooling, never npm or yarn. Per-OS prerequisites are on the [Building from source](/developers/building/) page.
 
 ## Before you open a PR
 
-1. **Open an issue first** for anything bigger than a bug fix, so the approach can be agreed before you spend time on it. Decisions that change how the app is built are recorded as [ADRs](/developers/decisions).
+1. **Open an issue first** for anything bigger than a bug fix, so the approach can be agreed before you spend time on it. Decisions that change how the app is built are recorded as [ADRs](/developers/decisions/).
 2. Branch from `main` and keep the change focused.
-3. Run the checks CI runs (see [Testing](/developers/testing)):
+3. Run the checks CI runs (see [Testing](/developers/testing/)):
    ```bash
    bun run check && bun run lint && bun run test:run
    cargo clippy --workspace --all-targets --no-default-features -- -D warnings

@@ -4,10 +4,10 @@ description: Execution providers per platform, ONNX Runtime bundling, supported 
 ---
 
 
-For the user-facing view, see [GPU Acceleration](/config/gpu) and [Models](/config/models).
+For the user-facing view, see [GPU Acceleration](/config/gpu/) and [Models](/config/models/).
 
 :::note
-There is no CUDA. Echophrase has no CUDA code, cargo feature, plugin or setup anywhere. Windows runs on bundled DirectML, macOS on CoreML and Metal, Linux and WSL on CPU. The reasoning is recorded in [ADR 0001](/developers/decisions/0001-no-cuda).
+There is no CUDA. Echophrase has no CUDA code, cargo feature, plugin or setup anywhere. Windows runs on bundled DirectML, macOS on CoreML and Metal, Linux and WSL on CPU. The reasoning is recorded in [ADR 0001](/developers/decisions/0001-no-cuda/).
 :::
 
 ## Execution providers by platform
@@ -41,9 +41,9 @@ Automatic model selection lives in `src-tauri/src/model_detection/`: `vram_analy
 
 ## ONNX Runtime bundling
 
-The app uses `ort 2.0.0-rc.12` in `load-dynamic` mode: the ONNX Runtime library is loaded at startup instead of being linked statically. This avoids MSVC STL ABI coupling ([ADR 0002](/developers/decisions/0002-ort-load-dynamic)). Runtime selection is `select_ort_runtime()` in `src-tauri/src/setup/ort_runtime.rs`, which runs before any ORT API is touched and sets `ORT_DYLIB_PATH`. Precedence: a dev override from `env.yaml`, otherwise the bundled DirectML runtime.
+The app uses `ort 2.0.0-rc.12` in `load-dynamic` mode: the ONNX Runtime library is loaded at startup instead of being linked statically. This avoids MSVC STL ABI coupling ([ADR 0002](/developers/decisions/0002-ort-load-dynamic/)). Runtime selection is `select_ort_runtime()` in `src-tauri/src/setup/ort_runtime.rs`, which runs before any ORT API is touched and sets `ORT_DYLIB_PATH`. Precedence: a dev override from `env.yaml`, otherwise the bundled DirectML runtime.
 
-`scripts/ensure-ort.mjs` stages the runtime on every platform; see [Building from source](/developers/building#onnx-runtime-staging) for what it writes where. Versions today are ONNX Runtime 1.24.4 and DirectML 1.15.4 (the version the ORT DirectML package depends on).
+`scripts/ensure-ort.mjs` stages the runtime on every platform; see [Building from source](/developers/building/#onnx-runtime-staging) for what it writes where. Versions today are ONNX Runtime 1.24.4 and DirectML 1.15.4 (the version the ORT DirectML package depends on).
 
 | Platform | Dev runtime | Production runtime |
 |----------|-------------|--------------------|
@@ -79,4 +79,4 @@ The per-recording cap (a user setting, 5 to 180 s) and the hard 180 s ceiling ar
 Chunking and the memory numbers are for Parakeet TDT only. Qwen3-ASR and Candle Whisper still take the whole clip in one call. Idle unload covers all backends because it calls the shared `unload_model`.
 :::
 
-See also [Model load baselines](/developers/deep-dives/model-load-baselines).
+See also [Model load baselines](/developers/deep-dives/model-load-baselines/).
