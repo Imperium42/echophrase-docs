@@ -1,5 +1,7 @@
 // @ts-check
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 
@@ -9,6 +11,19 @@ import starlightLlmsTxt from 'starlight-llms-txt';
  * @param {string} zhCN
  */
 const t = (zhTW, zhCN) => ({ 'zh-TW': zhTW, 'zh-CN': zhCN });
+
+/**
+ * True for a Chinese URL with no translated file: Starlight serves the English text there, so
+ * the sitemap leaves it out (src/route-data.ts points its canonical at the English page).
+ * @param {string} url
+ */
+const isUntranslated = (url) => {
+	const path = decodeURI(new URL(url).pathname).replace(/^\/|\/$/g, '');
+	if (!/^zh-(Hant|CN)\//.test(path)) return false;
+	return !['.mdx', '.md', '/index.mdx', '/index.md'].some((ext) =>
+		existsSync(new URL(`./src/content/docs/${path}${ext}`, import.meta.url)),
+	);
+};
 
 export default defineConfig({
 	site: 'https://docs.echophrase.com',
@@ -24,6 +39,11 @@ export default defineConfig({
 		'/zh-CN/mcp': '/zh-CN/mcp-server/',
 	},
 	integrations: [
+		// Replaces the sitemap Starlight adds by itself, only to add the filter.
+		sitemap({
+			filter: (page) => !isUntranslated(page),
+			i18n: { defaultLocale: 'root', locales: { root: 'en', 'zh-Hant': 'zh-TW', 'zh-CN': 'zh-CN' } },
+		}),
 		starlight({
 			title: 'Echophrase',
 			description:
@@ -41,6 +61,8 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://docs.echophrase.com/og-image.png' } },
 			],
+			// Canonical and hreflang tags for pages without a Chinese translation.
+			routeMiddleware: './src/route-data.ts',
 			// Preloads the search index while the page is idle.
 			components: { Search: './src/components/Search.astro' },
 			customCss: ['./src/styles/custom.css'],

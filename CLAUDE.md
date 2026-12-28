@@ -49,8 +49,9 @@ docker build -t echophrase-docs . && docker run --rm -p 3051:80 echophrase-docs
 | `src/components/Card*.astro` | Mintlify-style `<Card>` / `<CardGroup>` (Font Awesome icons, optional `href`) |
 | `src/components/Search.astro` | Starlight's search plus an idle-time preload of the Pagefind index |
 | `src/pages/[...slug].md.ts` | Serves each page's Markdown at `<page>.md` (e.g. `/cli.md`) for AI agents |
+| `src/route-data.ts` | Points untranslated Chinese pages' canonical at the English page, drops their hreflang |
 | `src/styles/custom.css` | Brand colours and card styles |
-| `public/` | Static files served at the root: favicon, `og-image.png` (social card, same as echophrase.com) |
+| `public/` | Static files served at the root: favicon, `robots.txt`, `og-image.png` (social card, same as echophrase.com) |
 
 `starlight-llms-txt` generates `/llms.txt`, `/llms-full.txt` and `/llms-small.txt`;
 `src/middleware.ts` appends a list of every English page's `.md` URL to `/llms.txt`;
@@ -68,7 +69,8 @@ docker build -t echophrase-docs . && docker run --rm -p 3051:80 echophrase-docs
   FA5 names (`shield-check`, `beer`) fail the build on purpose.
 - **No body `# H1`.** Starlight renders the frontmatter `title` as the H1. For a longer page
   heading than the sidebar label, set `title` to the heading and `sidebar.label` to the label.
-- Internal links are root-relative without extension: `[GPU](/config/gpu)`, `/zh-Hant/config/gpu`.
+- Internal links are root-relative without extension, **with a trailing slash**: `[GPU](/config/gpu/)`,
+  `/zh-Hant/config/gpu/#anchor`. Without the slash nginx answers with a 301, which Search Console reports.
 
 ## Adding New Pages
 
