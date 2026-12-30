@@ -22,7 +22,12 @@ Open settings from the gear icon in the main window. Settings are organized into
   ceiling for everyone). The slider fades from
   green to yellow to red past 1 minute - transcription isn't streaming, so longer
   recordings take longer to process and show nothing until they finish.
-- **Remove filler words**: Filter out "umm", "uh", "like", etc.
+- **Remove filler words** (on by default): Filter out "umm", "uh", "like", etc.
+  With [Cohere Transcribe 2 Nano](/config/models/#cohere-transcribe-2-nano), the
+  model itself leaves out "um", "uh" and repeated words, and this then also
+  applies to file transcription, the [CLI](/cli/) and the
+  [MCP server](/mcp-server/). Turn it off to keep everything you say. Only
+  checked in English for that model.
 - **Normalize numbers to digits**: Convert "three" → "3"
 - **Append space to incomplete sentences**: Adds a trailing space when a transcription doesn't end with `.`, `!`, or `?`, so you can pause mid-sentence and keep dictating without manually adding a space (on by default)
 

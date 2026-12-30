@@ -11,8 +11,9 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 
 | 模型 | 參數量 | 最低 VRAM | 建議 GPU | 即時速度 |
 |------|--------|----------|----------|---------|
-| **Parakeet-TDT 0.6B v3** *（預設）* | 0.6B | 6 GB | RTX 3080 或更佳 | 12× |
+| **Parakeet-TDT 0.6B v3** *（預設）* | 0.6B | 6 GB | RTX 3060 或更佳 | 12× |
 | **Qwen3-ASR 0.6B** *（國際多語言）* | 0.6B | 4 GB | RTX 3060 或更佳 | 2-6× |
+| **Cohere Transcribe 2 Nano** *（選用，多語言）* | 450M | - | 任何 DirectX 12 GPU，或僅用 CPU | - |
 | **Parakeet Lite** | 120M | 無（GPU 可選） | 任何現代 GPU，內建顯卡亦可 | 2-5× |
 | **T5-Mini Grammar** *（後處理）* | Mini | - | 任何 GPU | - |
 
@@ -22,13 +23,30 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 - **Qwen3-ASR 0.6B**：**52 種語言**，包括中文（普通話、粵語及 20 多種方言）、
   日語、韓語、阿拉伯語、印地語、泰語、越南語及主要歐洲語言，並支援同一句話中
   的中英夾雜（code-switching）
+- **Cohere Transcribe 2 Nano**：14 種語言：英語、法語、德語、義大利語、西班牙語、
+  葡萄牙語、希臘語、荷蘭語、波蘭語、中文（普通話）、日語、韓語、越南語與阿拉伯語
 - **Parakeet Lite**：僅英語
 
 :::tip
-**說中文、日語、韓語或其他非歐洲語言？** 請選擇 **Qwen3-ASR 0.6B**：它是目前
-唯一涵蓋東方語言的模型。在非英語系統且 GPU 足夠時，Echophrase 會自動推薦此模型，
-並提供可選的簡繁轉換輸出切換（設定 → 語音模型 → 中文字體）。
+**說中文、日語、韓語或其他非歐洲語言？** 請選擇 **Qwen3-ASR 0.6B**（52 種語言）
+或 **Cohere Transcribe 2 Nano**（14 種語言）。在非英語系統且 GPU 足夠時，
+Echophrase 會自動推薦 Qwen3-ASR。兩者都可以選擇中文輸出要用簡體或繁體
+（設定 → 語音模型 → 中文字體）。
 :::
+
+## Cohere Transcribe 2 Nano
+
+Cohere 推出的選用多語言模型，採用 Apache-2.0 授權。預設模型仍然是 Parakeet。
+資料來源：[Cohere 的發表文章](https://cohere.com/blog/transcribe-2)。
+
+- **下載大小**：Windows 約 1.3 GB，macOS 約 0.5 GB。
+- **速度**：比 Parakeet 慢。在 Windows 上，一部分運算透過 DirectML 交給 GPU，
+  其餘由 CPU 處理；GPU 無法使用時，會全部改用 CPU。在 macOS 上目前只用 CPU。
+- **語言**：可以自動偵測語言，但錄音短於約 4 秒時比較容易判斷錯誤。如果您常聽寫
+  短句，建議在設定 → 語音模型中直接指定語言。
+- **乾淨模式**：開啟**移除填充詞**（預設開啟）時，模型本身就會省略「um」、「uh」
+  和重複的字詞；關閉後，您說的內容會全部保留。目前只確認過英語的效果。詳見
+  [錄音設定](/zh-Hant/config/settings/#錄音)。
 
 ### 模型格式
 
@@ -41,14 +59,15 @@ PyTorch `.bin` 與 safetensors 格式的自訂模型。
 - **僅 CPU**：Parakeet Lite
 - **現代 GPU（DirectX 12）**：Parakeet-TDT 0.6B v3 提供最佳品質；若希望降低記憶體
   使用，亦可選擇 Lite
-- **非英語或多語言聽寫**：Qwen3-ASR 0.6B（4 GB 以上 GPU）
+- **非英語或多語言聽寫**：Qwen3-ASR 0.6B（4 GB 以上 GPU）；如果您用的語言在支援
+  範圍內，也可以選 Cohere Transcribe 2 Nano
 - **較舊 / 內建 GPU**：Parakeet Lite
 
 ## 更換模型
 
 1. 開啟 Echophrase 設定
 2. 前往**語音模型**
-3. 點擊**更換**並選擇模型
+3. 點擊**變更**並選擇模型
 4. 等待下載完成（約 1-2 分鐘）
 
 :::note

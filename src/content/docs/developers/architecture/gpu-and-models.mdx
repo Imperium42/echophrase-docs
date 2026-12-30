@@ -31,17 +31,31 @@ The Settings > GPU Acceleration control lets the user override with Auto (recomm
 
 | Backend | Models | Format | GPU provider | VRAM |
 |---------|--------|--------|--------------|------|
-| Candle | Distil-Whisper Large-v3 (recommended), Whisper variants | safetensors | Metal (macOS), CPU | 2 to 6 GB |
-| parakeet-rs | NVIDIA Parakeet-TDT 0.6B v3 | ONNX (TDT decoding) | DirectML, CoreML, CPU | 2 GB |
+| parakeet-rs | NVIDIA Parakeet-TDT 0.6B v3 (default), Parakeet Lite 120M | ONNX (TDT decoding) | DirectML, CoreML, CPU | 2 GB |
+| Qwen3-ASR | Qwen3-ASR 0.6B | ONNX | DirectML, CoreML, CPU | Varies |
+| Cohere Transcribe | Cohere Transcribe 2 Nano | ONNX (encoder-decoder) | DirectML encoder on Windows, otherwise CPU | Not measured in the app |
+| Candle | Whisper (disabled, kept as a template) | safetensors | Metal (macOS), CPU | 2 to 6 GB |
 | ONNX (generic) | Any ONNX model | ONNX | DirectML, CoreML, NPU, CPU | Varies |
 
-Models download to `~/.cache/huggingface/hub/` on first use, with progress streamed through Tauri events. Candle models are safetensors only. Parakeet models are ONNX with TDT decoding.
+Models download to `~/.cache/huggingface/hub/` on first use, with progress streamed through Tauri events. Candle models are safetensors only. Parakeet models are ONNX with TDT decoding. Cohere Transcribe downloads are pinned to one Hugging Face revision.
 
 Automatic model selection lives in `src-tauri/src/model_detection/`: `vram_analyzer.rs` detects the GPU and VRAM, and `model_selector.rs` recommends a model from that.
 
+## Cohere Transcribe 2 Nano
+
+An optional, mel-input encoder-decoder model (the same class as Whisper), in `src-tauri/src/transcription/cohere_transcribe/`.
+
+- **Decoder**: int8, always on the CPU, on every platform.
+- **Encoder on Windows**: fp16 on DirectML. The published graph marks many `Reshape` nodes with `allowzero=1`, which DirectML rejects, so the app clears that flag in memory while loading and checks the file hash before and after. The downloaded file is not modified. If any check fails, it uses the int8 encoder on the CPU.
+- **Fixed shape**: the DirectML encoder pads its input features to one length, because other lengths are much slower.
+- **macOS and Linux**: int8 encoder on the CPU. CoreML is not used for this model.
+- **Clean mode**: the Remove Filler Words setting picks the model's `clean` or `verbatim` prompt token inside the backend, so it also applies to the CLI, MCP and file transcription. The frontend's filler regex is skipped for this model.
+
+The workaround is described in `KNOWN_ISSUES.md` in the repo.
+
 ## ONNX Runtime bundling
 
-The app uses `ort 2.0.0-rc.12` in `load-dynamic` mode: the ONNX Runtime library is loaded at startup instead of being linked statically. This avoids MSVC STL ABI coupling ([ADR 0002](/developers/decisions/0002-ort-load-dynamic/)). Runtime selection is `select_ort_runtime()` in `src-tauri/src/setup/ort_runtime.rs`, which runs before any ORT API is touched and sets `ORT_DYLIB_PATH`. Precedence: a dev override from `env.yaml`, otherwise the bundled DirectML runtime.
+The app uses `ort 2.0.0-rc.15` in `load-dynamic` mode: the ONNX Runtime library is loaded at startup instead of being linked statically. This avoids MSVC STL ABI coupling ([ADR 0002](/developers/decisions/0002-ort-load-dynamic/)). Runtime selection is `select_ort_runtime()` in `src-tauri/src/setup/ort_runtime.rs`, which runs before any ORT API is touched and sets `ORT_DYLIB_PATH`. Precedence: a dev override from `env.yaml`, otherwise the bundled DirectML runtime.
 
 `scripts/ensure-ort.mjs` stages the runtime on every platform; see [Building from source](/developers/building/#onnx-runtime-staging) for what it writes where. Versions today are ONNX Runtime 1.24.4 and DirectML 1.15.4 (the version the ORT DirectML package depends on).
 
@@ -76,7 +90,7 @@ Two guards, both in the Parakeet and ONNX path. The measured numbers and repro m
 The per-recording cap (a user setting, 5 to 180 s) and the hard 180 s ceiling are a separate, earlier line of defence.
 
 :::note
-Chunking and the memory numbers are for Parakeet TDT only. Qwen3-ASR and Candle Whisper still take the whole clip in one call. Idle unload covers all backends because it calls the shared `unload_model`.
+The memory numbers are for Parakeet TDT only. Qwen3-ASR splits long audio too, Cohere Transcribe splits audio over 35 s, and Candle Whisper runs its own 30 s loop. Idle unload covers all backends because it calls the shared `unload_model`.
 :::
 
 See also [Model load baselines](/developers/deep-dives/model-load-baselines/).

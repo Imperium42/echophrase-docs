@@ -4,7 +4,7 @@ description: Core transcription features and capabilities
 ---
 
 
-Echophrase is model-agnostic: transcription backends are swappable, and the app ships with NVIDIA Parakeet-TDT 0.6B v3 as the default engine for fast, accurate speech-to-text. Qwen3-ASR 0.6B and Parakeet Lite 120M are also bundled.
+Echophrase is model-agnostic: transcription backends are swappable, and the app ships with NVIDIA Parakeet-TDT 0.6B v3 as the default engine for fast, accurate speech-to-text. Qwen3-ASR 0.6B, Cohere Transcribe 2 Nano and Parakeet Lite 120M are also in the model list.
 
 ## How It Works
 
@@ -14,20 +14,39 @@ Echophrase captures audio from your microphone, processes it locally using the a
 
 Language coverage depends on the active model:
 
-- **Qwen3-ASR 0.6B** *(international)* — **52 languages**, including Chinese
+- **Qwen3-ASR 0.6B** *(international)*: **52 languages**, including Chinese
   (Mandarin, Cantonese, and 20+ dialects), Japanese, Korean, Arabic, Hindi,
   Thai, Vietnamese, Russian, and the major European languages. It also handles
   mixed English/Chinese within a single sentence, and can convert its Chinese
   output between Simplified and Traditional characters.
-- **Parakeet-TDT 0.6B v3** *(default)* — 25 European languages with automatic
+- **Cohere Transcribe 2 Nano** *(optional)*: 14 languages: English, French,
+  German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese
+  (Mandarin), Japanese, Korean, Vietnamese and Arabic.
+- **Parakeet-TDT 0.6B v3** *(default)*: 25 European languages with automatic
   detection.
-- **Parakeet Lite 120M** — English only.
+- **Parakeet Lite 120M**: English only.
 
 :::tip
 Dictating in Chinese, Japanese, Korean, or another Eastern language? Switch to
-**Qwen3-ASR 0.6B** in Settings → Voice Model — the Parakeet family does not
-cover these languages.
+**Qwen3-ASR 0.6B** or **Cohere Transcribe 2 Nano** in Settings → Voice Model.
+The Parakeet family does not cover these languages.
 :::
+
+## Using Cohere Transcribe 2 Nano
+
+[Cohere's announcement](https://cohere.com/blog/transcribe-2) is the source for the model itself. In
+Echophrase:
+
+- **Pick a language for short recordings.** Auto-detect is less reliable under
+  about 4 seconds.
+- **Long recordings** over 35 seconds are split at quiet points and the pieces
+  are joined back together.
+- **Filler words** are left out by the model while **Remove Filler Words** is on.
+  This also applies to file transcription, the [CLI](/cli/) and the
+  [MCP server](/mcp-server/).
+
+It is slower than Parakeet. See [Model Selection](/config/models/#cohere-transcribe-2-nano)
+for download sizes and GPU use.
 
 ## Accuracy
 

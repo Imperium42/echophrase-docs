@@ -6,7 +6,7 @@ description: Bring your own ONNX speech-to-text model
 import CardGroup from '~/components/CardGroup.astro';
 import Card from '~/components/Card.astro';
 
-You can import their own speech-to-text model instead of using one
+You can import your own speech-to-text model instead of using one
 of the models in Echophrase's built-in registry. This is for advanced users
 who want a specific model - a fine-tune, a niche-language model, or something
 not yet in our registry.
@@ -65,9 +65,8 @@ model:
   </Card>
   <Card title="Hugging Face repo" icon="link">
     Paste a repo URL or `org/repo` name, such as `openai/whisper-tiny.en`.
-    Echophrase downloads the repo's files directly. The repo must contain
-    **exactly one** `.onnx` file - if it has more than one, download the one
-    you want manually and import it as a local file instead.
+    Echophrase downloads the repo's files directly. If the repo has more than
+    one `.onnx` file, you choose which one to import.
   </Card>
 </CardGroup>
 
@@ -107,6 +106,10 @@ nonsensical. That's a sign the model is incompatible with Echophrase's
 inference path, not a bug in the app. If you hit this, double-check that the
 model was actually exported for raw-waveform ASR input and not, say,
 mel-spectrogram or log-mel features computed outside the model.
+
+That rules out mel-input encoder-decoder models (the same kind as Whisper):
+they still can't be imported. **Cohere Transcribe 2 Nano** is one of these, so
+it is [built in](/config/models/#cohere-transcribe-2-nano) instead.
 
 ## Coming soon: Transform models
 

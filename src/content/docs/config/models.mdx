@@ -12,8 +12,9 @@ pick from in Settings.
 
 | Model | Parameters | Min VRAM | Recommended GPU | Realtime speed |
 |-------|------------|----------|-----------------|----------------|
-| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3080 or better | 12× |
+| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3060 or better | 12× |
 | **Qwen3-ASR 0.6B** *(international)* | 0.6B | 4 GB | RTX 3060 or better | 2-6× |
+| **Cohere Transcribe 2 Nano** *(optional, multilingual)* | 450M | - | Any DirectX 12 GPU, or CPU | - |
 | **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | 2-5× |
 | **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | - |
 
@@ -24,15 +25,35 @@ pick from in Settings.
   and 20+ dialects), Japanese, Korean, Arabic, Hindi, Thai, Vietnamese, and
   the major European languages, with strong mixed English/Chinese
   code-switching in a single sentence
+- **Cohere Transcribe 2 Nano**: 14 languages: English, French, German,
+  Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese (Mandarin),
+  Japanese, Korean, Vietnamese and Arabic
 - **Parakeet Lite**: English only
 
 :::tip
 **Speak Chinese, Japanese, Korean, or another non-European language?** Pick
-**Qwen3-ASR 0.6B**: it's the only model in the registry that covers Eastern
-languages. Echophrase auto-recommends it on non-English systems with a capable
-GPU, and pairs it with an optional Simplified ↔ Traditional Chinese output
-toggle (Settings → Voice Model → Chinese script).
+**Qwen3-ASR 0.6B** (52 languages) or **Cohere Transcribe 2 Nano** (14
+languages). Echophrase auto-recommends Qwen3-ASR on non-English systems with a
+capable GPU. Both offer a Simplified ↔ Traditional Chinese output toggle
+(Settings → Voice Model → Chinese script).
 :::
+
+## Cohere Transcribe 2 Nano
+
+An optional multilingual model from Cohere, released under Apache-2.0. Parakeet
+stays the default. Source: [Cohere's announcement](https://cohere.com/blog/transcribe-2).
+
+- **Download**: about 1.3 GB on Windows, 0.5 GB on macOS.
+- **Speed**: slower than Parakeet. On Windows it uses your GPU through DirectML
+  for part of the work and your CPU for the rest, and runs entirely on the CPU
+  if the GPU can't be used. On macOS it runs on the CPU for now.
+- **Language**: it can detect the language itself, but that is less reliable on
+  recordings shorter than about 4 seconds. If you dictate short phrases, pick
+  your language in Settings → Voice Model.
+- **Clean mode**: with **Remove Filler Words** on (the default), the model itself
+  leaves out "um", "uh" and repeated words. Turn it off to keep everything you
+  say. This has only been checked in English. See
+  [Recording settings](/config/settings/#recording).
 
 ### Model formats
 
@@ -46,7 +67,8 @@ models in this release.
 - **CPU only**: Parakeet Lite
 - **Modern GPU (DirectX 12)**: Parakeet-TDT 0.6B v3 for best quality, or Lite
   if you want lower memory use
-- **Non-English or multilingual dictation**: Qwen3-ASR 0.6B (4 GB+ GPU)
+- **Non-English or multilingual dictation**: Qwen3-ASR 0.6B (4 GB+ GPU), or
+  Cohere Transcribe 2 Nano if it covers your languages
 - **Older / integrated GPU**: Parakeet Lite
 
 ## Changing Models

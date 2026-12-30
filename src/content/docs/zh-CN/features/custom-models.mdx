@@ -58,8 +58,8 @@ GGUF 等其他格式的自定义模型。
   </Card>
   <Card title="Hugging Face 保存库" icon="link">
     粘贴保存库网址或 `org/repo` 名称，例如 `openai/whisper-tiny.en`。
-    Echophrase 会直接下载该保存库的文件。该保存库必须**恰好包含一个**
-    `.onnx` 文件 - 若有多个，请手动下载您想要的文件并改用本机文件方式导入。
+    Echophrase 会直接下载该保存库的文件。如果仓库里有多个 `.onnx`
+    文件，您可以选择导入哪一个。
   </Card>
 </CardGroup>
 
@@ -94,6 +94,10 @@ GGUF 等其他格式的自定义模型。
 乱码、空白或不合逻辑。这代表该模型与 Echophrase 的推理流程不兼容，并非应用
 程序的错误。若遇到此情况，请确认该模型导出时确实是设计给原始波形输入的语音
 识别模型，而非在模型外部计算的梅尔频谱或 log-mel 特征。
+
+也就是说，以梅尔频谱为输入的编码器-解码器模型（和 Whisper 属于同一类）仍然无法导入。
+**Cohere Transcribe 2 Nano** 就是这一类，所以改为直接
+[内置](/zh-CN/config/models/#cohere-transcribe-2-nano)。
 
 ## 即将推出：转换模型
 
