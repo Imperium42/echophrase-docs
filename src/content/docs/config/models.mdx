@@ -14,7 +14,7 @@ pick from in Settings.
 |-------|------------|----------|-----------------|----------------|
 | **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3060 or better | 12× |
 | **Qwen3-ASR 0.6B** *(international)* | 0.6B | 4 GB | RTX 3060 or better | 2-6× |
-| **Cohere Transcribe 2 Nano** *(optional, multilingual)* | 450M | 2 GB | RTX 3060 or better | 2-5× |
+| **Cohere Transcribe 2 Nano** *(optional, multilingual)* | 450M | None (GPU optional) | RTX 3060 or better | 2-5× |
 | **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | 2-5× |
 | **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | - |
 
@@ -36,7 +36,8 @@ pick from in Settings.
 languages). Echophrase auto-recommends Qwen3-ASR on non-English systems with a
 capable GPU. Both offer a Simplified ↔ Traditional Chinese output toggle
 (Settings → Voice Model → Chinese script).
-The toggle leaves Japanese text unchanged.
+The toggle skips text that contains Japanese kana, and does nothing when Japanese
+is the spoken language.
 :::
 
 ## Cohere Transcribe 2 Nano
@@ -48,7 +49,8 @@ stays the default. Source: [Cohere's announcement](https://cohere.com/blog/trans
 - **Speed**: slower than Parakeet (see [Benchmarks](/benchmarks/#cohere-transcribe-2-nano)).
   On Windows it uses your GPU through DirectML for part of the work and your CPU
   for the rest, and runs entirely on the CPU if the GPU can't be used or isn't
-  faster. On macOS it runs on the CPU for now.
+  faster. When it uses the GPU, it takes about 1.25 GB of GPU memory. On macOS
+  it runs on the CPU for now.
 - **Language**: it can detect the language itself, but that is less reliable on
   recordings shorter than about 4 seconds. If you dictate short phrases, pick
   your language in Settings → Voice Model.

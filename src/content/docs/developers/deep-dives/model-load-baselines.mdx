@@ -26,11 +26,11 @@ A different measure from the table above, so don't compare the two. Taken 2026-1
 | Model | Load + first 2 s clip |
 |-------|-----------------------|
 | Parakeet TDT 0.6B v3 | 4.1 s |
-| Cohere Transcribe 2 Nano (encoder on DirectML) | 3.9-4.7 s |
+| Cohere Transcribe 2 Nano (encoder on DirectML) | 4.1-4.8 s |
 | Cohere Transcribe 2 Nano (CPU only) | 1.8 s |
 | Qwen3-ASR 0.6B | 5.5 s |
 
-About 1 s of the DirectML Cohere load is checking the 767 MB encoder's SHA256 twice, which takes longer on a CPU without SHA instructions. A first load on a new GPU was not measured. The source is `BENCHMARKS.md` in the repo (test `bench_speech_models`).
+About half a second of the DirectML Cohere load is checking the 767 MB encoder's SHA256, which takes longer on a CPU without SHA instructions. A first load on a new GPU was not measured. The source is `BENCHMARKS.md` in the repo (test `bench_speech_models`).
 
 ## Warm versus cold
 

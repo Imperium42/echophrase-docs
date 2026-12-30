@@ -40,7 +40,7 @@ Echophrase:
 - **Pick a language for short recordings.** Auto-detect is less reliable under
   about 4 seconds.
 - **Long recordings** over 35 seconds are split at quiet points and the pieces
-  are joined back together.
+  are joined back together. Silent stretches are skipped.
 - **Filler words** are left out by the model while **Remove Filler Words** is on.
   This also applies to file transcription, the [CLI](/cli/) and the
   [MCP server](/mcp-server/).
