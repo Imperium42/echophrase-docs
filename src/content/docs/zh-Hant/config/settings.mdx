@@ -22,7 +22,7 @@ description: 依照您的偏好設定 Echophrase
 - **移除填充詞**（預設開啟）：過濾「嗯」、「啊」等語助詞。使用
   [Cohere Transcribe 2 Nano](/zh-Hant/config/models/#cohere-transcribe-2-nano) 時，
   由模型本身省略「um」、「uh」和重複的字詞，而且檔案轉錄、[CLI](/zh-Hant/cli/) 與
-  [MCP 伺服器](/zh-Hant/mcp-server/)也會套用。關閉後，您說的內容會全部保留。這個
+  [MCP 伺服器](/zh-Hant/mcp-server/)也會套用。關閉後，大多數會保留，但模型仍可能略過一些。這個
   模型目前只確認過英語的效果。
 - **數字正規化**：將「三」轉換為「3」
 - **為未完成的句子附加空格**：當轉錄文字未以 `.`、`!` 或 `?` 結尾時附加一個尾隨空格，讓你可以在句子中途暫停並繼續聽寫，而不必手動加空格（預設開啟）
