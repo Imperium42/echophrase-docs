@@ -35,6 +35,30 @@ Echophrase 在 30s 以內的短語音輸入上最快：**最多比 Handy 快 2.5
 （Echophrase：DirectML 上的 Parakeet TDT 0.6B v3；Handy 0.10.2：Parakeet Unified English 0.6B Q8）。
 方法、各階段數據與重現步驟：[BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#release-to-text-latency-2026-12-01)。
 
+## Cohere Transcribe 2 Nano
+
+於 2026-12-30 在一台搭載 RTX 5080 的 Windows 11 電腦上測量。用的是測試程式，不是
+完整的聽寫流程：時間**只計算模型本身**，不含錄音與貼上，因此請勿與上面從放開快捷鍵
+到出現文字的時間直接比較。數值為暖機後執行 7 次的中位數，只用了少量音檔（電腦合成
+語音，以及真人朗讀）。
+
+| 模型 | 4.4s 合成 | 13.4s 合成 | 28.5s 合成 | 10.0s 朗讀（英） | 25.7s 朗讀（英） | 24.7s 朗讀（日） |
+|---|---:|---:|---:|---:|---:|---:|
+| Parakeet TDT 0.6B v3（DirectML） | 58 ms | 74 ms | 95 ms | 64 ms | 86 ms | 不支援 |
+| Cohere Transcribe 2 Nano（DirectML 編碼器） | 144 ms | 320 ms | 703 ms | 241 ms | 483 ms | 679 ms |
+| Cohere Transcribe 2 Nano（僅 CPU） | 308 ms | 619 ms | 1246 ms | 501 ms | 933 ms | 1102 ms |
+| Qwen3-ASR 0.6B | 950 ms | 2722 ms | 6790 ms | 2056 ms | 4466 ms | 4755 ms |
+
+| 模型 | 專用 GPU 記憶體 | 程序記憶體 |
+|---|---:|---:|
+| Parakeet TDT 0.6B v3（DirectML） | 2,786 MB | 513 MB |
+| Cohere Transcribe 2 Nano（DirectML 編碼器） | 1,247 MB | 0.6-0.75 GB（載入時最高 1.6 GB） |
+| Cohere Transcribe 2 Nano（僅 CPU） | 無 | 1.2 GB |
+| Qwen3-ASR 0.6B | 5,853 MB | 2.2 GB |
+
+這個模型有一部分固定在 CPU 上執行，CPU 越慢，整體就越慢。沒有測過筆電、其他 GPU
+或 Mac。詳情見 [BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#cohere-transcribe-2-nano-beside-the-other-models-2026-12-30)。
+
 ## 安裝大小
 
 已安裝的應用程式**不到 60 MB**（Windows 約 34 MB，macOS 約 53 MB）。作為對照：任何 Electron 應用在加入任何

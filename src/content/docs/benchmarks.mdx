@@ -47,6 +47,32 @@ measured yet. Per-stage numbers, the open questions and how to reproduce:
 [BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#release-to-text-latency-2026-12-01).
 :::
 
+## Cohere Transcribe 2 Nano
+
+Measured 2026-12-30 on one Windows 11 PC with an RTX 5080, using a test harness
+rather than full dictation: the times are **model time only**, with no audio
+capture and no paste, so don't compare them with the release-to-text times above.
+Median of 7 warm runs on a handful of clips (computer-generated speech, and
+people reading aloud).
+
+| Model | 4.4 s generated | 13.4 s generated | 28.5 s generated | 10.0 s read (en) | 25.7 s read (en) | 24.7 s read (ja) |
+|---|---:|---:|---:|---:|---:|---:|
+| Parakeet TDT 0.6B v3 (DirectML) | 58 ms | 74 ms | 95 ms | 64 ms | 86 ms | not supported |
+| Cohere Transcribe 2 Nano (DirectML encoder) | 144 ms | 320 ms | 703 ms | 241 ms | 483 ms | 679 ms |
+| Cohere Transcribe 2 Nano (CPU only) | 308 ms | 619 ms | 1246 ms | 501 ms | 933 ms | 1102 ms |
+| Qwen3-ASR 0.6B | 950 ms | 2722 ms | 6790 ms | 2056 ms | 4466 ms | 4755 ms |
+
+| Model | Dedicated GPU memory | Process RAM |
+|---|---:|---:|
+| Parakeet TDT 0.6B v3 (DirectML) | 2,786 MB | 513 MB |
+| Cohere Transcribe 2 Nano (DirectML encoder) | 1,247 MB | 0.6-0.75 GB, 1.6 GB peak while loading |
+| Cohere Transcribe 2 Nano (CPU only) | none | 1.2 GB |
+| Qwen3-ASR 0.6B | 5,853 MB | 2.2 GB |
+
+Part of this model always runs on the CPU, so a slower CPU makes it slower. No
+laptop, no other GPU and no Mac was measured. Details are in
+[BENCHMARKS.md](https://github.com/Imperium42/echophrase/blob/main/BENCHMARKS.md#cohere-transcribe-2-nano-beside-the-other-models-2026-12-30).
+
 ## Install size
 
 The installed app is **under 60 MB** (about 34 MB on Windows, 53 MB on macOS). For context: any Electron-based app

@@ -33,7 +33,7 @@ The Settings > GPU Acceleration control lets the user override with Auto (recomm
 |---------|--------|--------|--------------|------|
 | parakeet-rs | NVIDIA Parakeet-TDT 0.6B v3 (default), Parakeet Lite 120M | ONNX (TDT decoding) | DirectML, CoreML, CPU | 2 GB |
 | Qwen3-ASR | Qwen3-ASR 0.6B | ONNX | DirectML, CoreML, CPU | Varies |
-| Cohere Transcribe | Cohere Transcribe 2 Nano | ONNX (encoder-decoder) | DirectML encoder on Windows, otherwise CPU | Not measured in the app |
+| Cohere Transcribe | Cohere Transcribe 2 Nano | ONNX (encoder-decoder) | DirectML encoder on Windows, otherwise CPU | 2 GB |
 | Candle | Whisper (disabled, kept as a template) | safetensors | Metal (macOS), CPU | 2 to 6 GB |
 | ONNX (generic) | Any ONNX model | ONNX | DirectML, CoreML, NPU, CPU | Varies |
 
@@ -46,8 +46,8 @@ Automatic model selection lives in `src-tauri/src/model_detection/`: `vram_analy
 An optional, mel-input encoder-decoder model (the same class as Whisper), in `src-tauri/src/transcription/cohere_transcribe/`.
 
 - **Decoder**: int8, always on the CPU, on every platform.
-- **Encoder on Windows**: fp16 on DirectML. The published graph marks many `Reshape` nodes with `allowzero=1`, which DirectML rejects, so the app clears that flag in memory while loading and checks the file hash before and after. The downloaded file is not modified. If any check fails, it uses the int8 encoder on the CPU.
-- **Fixed shape**: the DirectML encoder pads its input features to one length, because other lengths are much slower.
+- **Encoder on Windows**: fp16 on DirectML. The published graph marks many `Reshape` nodes with `allowzero=1`, which DirectML rejects, so the app clears that flag in memory while loading and checks the file hash before and after and the number of nodes changed. The downloaded file is not modified. If any check or DirectML itself fails, it uses the int8 encoder on the CPU.
+- **Fixed shape**: the DirectML encoder pads its input features to 3,504 frames, because other lengths are much slower. At load the app times a 5 s clip padded and unpadded. If padding is not faster (a sign the GPU is missing or slow), it also times the int8 CPU encoder and keeps whichever of that and the unpadded DirectML encoder is faster.
 - **macOS and Linux**: int8 encoder on the CPU. CoreML is not used for this model.
 - **Clean mode**: the Remove Filler Words setting picks the model's `clean` or `verbatim` prompt token inside the backend, so it also applies to the CLI, MCP and file transcription. The frontend's filler regex is skipped for this model.
 

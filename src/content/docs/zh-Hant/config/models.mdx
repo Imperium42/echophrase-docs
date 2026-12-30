@@ -13,7 +13,7 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 |------|--------|----------|----------|---------|
 | **Parakeet-TDT 0.6B v3** *（預設）* | 0.6B | 6 GB | RTX 3060 或更佳 | 12× |
 | **Qwen3-ASR 0.6B** *（國際多語言）* | 0.6B | 4 GB | RTX 3060 或更佳 | 2-6× |
-| **Cohere Transcribe 2 Nano** *（選用，多語言）* | 450M | - | 任何 DirectX 12 GPU，或僅用 CPU | - |
+| **Cohere Transcribe 2 Nano** *（選用，多語言）* | 450M | 2 GB | RTX 3060 或更佳 | 2-5× |
 | **Parakeet Lite** | 120M | 無（GPU 可選） | 任何現代 GPU，內建顯卡亦可 | 2-5× |
 | **T5-Mini Grammar** *（後處理）* | Mini | - | 任何 GPU | - |
 
@@ -40,12 +40,14 @@ Cohere 推出的選用多語言模型，採用 Apache-2.0 授權。預設模型�
 資料來源：[Cohere 的發表文章](https://cohere.com/blog/transcribe-2)。
 
 - **下載大小**：Windows 約 1.3 GB，macOS 約 0.5 GB。
-- **速度**：比 Parakeet 慢。在 Windows 上，一部分運算透過 DirectML 交給 GPU，
-  其餘由 CPU 處理；GPU 無法使用時，會全部改用 CPU。在 macOS 上目前只用 CPU。
+- **速度**：比 Parakeet 慢（見[基準測試](/zh-Hant/benchmarks/#cohere-transcribe-2-nano)）。
+  在 Windows 上，一部分運算透過 DirectML 交給 GPU，其餘由 CPU 處理；GPU 無法使用
+  或沒有比較快時，會全部改用 CPU。在 macOS 上目前只用 CPU。
 - **語言**：可以自動偵測語言，但錄音短於約 4 秒時比較容易判斷錯誤。如果您常聽寫
   短句，建議在設定 → 語音模型中直接指定語言。
 - **乾淨模式**：開啟**移除填充詞**（預設開啟）時，模型本身就會省略「um」、「uh」
-  和重複的字詞；關閉後，大多數會保留，但模型仍可能略過一些。目前只確認過英語的效果。詳見
+  和重複的字詞；關閉後，大多數會保留，但模型仍可能略過一些。目前只確認過英語的
+  效果。詳見
   [錄音設定](/zh-Hant/config/settings/#錄音)。
 
 ### 模型格式
