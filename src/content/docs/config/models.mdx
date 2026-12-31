@@ -33,13 +33,16 @@ pick from in Settings.
 :::tip
 **Speak Chinese, Japanese, Korean, or another non-European language?** Pick
 **Qwen3-ASR 0.6B** (52 languages) or **Cohere Transcribe 2 Nano** (14
-languages). On a non-English system with a capable GPU, Echophrase
-auto-recommends one of them: Nano on Windows when the system language is
-Chinese, Japanese, Korean, Arabic or Vietnamese, and Qwen3-ASR otherwise
-(including Cantonese regions, and on macOS and Linux). Both offer a Simplified ↔ Traditional Chinese output toggle
+languages). Echophrase recommends the fastest model that knows your
+[Spoken Languages](/config/settings/#language) and runs on your hardware, or
+your system language when you have not chosen any: Parakeet for the European
+languages it covers, Nano on Windows for Chinese, Japanese, Korean, Arabic or
+Vietnamese, and Qwen3-ASR otherwise (including Cantonese, and on macOS and
+Linux). The multilingual models need a 4 GB+ GPU to be recommended. Both offer
+a Simplified ↔ Traditional Chinese output toggle
 (Settings → Voice Model → Chinese script).
 The toggle skips text that contains Japanese kana, and does nothing when Japanese
-is the spoken language.
+is one of your Spoken Languages and Chinese is not.
 :::
 
 ## Cohere Transcribe 2 Nano
@@ -55,7 +58,7 @@ stays the default. Source: [Cohere's announcement](https://cohere.com/blog/trans
   it runs on the CPU for now.
 - **Language**: it can detect the language itself, but that is less reliable on
   recordings shorter than about 4 seconds. If you dictate short phrases, pick
-  your language in Settings → Voice Model.
+  your language in Settings → Language → Spoken Languages.
 - **Clean mode**: with **Remove Filler Words** on (the default), the model itself
   leaves out "um", "uh" and repeated words. Turn it off and the model keeps most
   of them, though it can still skip some. This has only been checked in English.
@@ -81,7 +84,9 @@ models in this release.
 
 1. Open Echophrase settings
 2. Navigate to **Voice Model**
-3. Click **Change** and pick a model
+3. Click **Change** and pick a model. The **Languages** filter starts with your
+   Spoken Languages; models that lack one of them, or need a stronger GPU, are
+   folded away under a line that says why
 4. Wait for the download to complete (~1-2 minutes)
 
 :::note
