@@ -97,7 +97,7 @@ Control what happens after a transcription completes.
 ## Language
 
 - **UI Language**: the language of the app itself. Currently supported: **English**, **Simplified Chinese**, and **Traditional Chinese** (beta).
-- **Spoken Languages**: the languages you dictate in. They are separate from the UI language: you can read English menus and dictate Chinese.
+- **Spoken Languages**: the languages you dictate in. They are separate from the UI language: you can read English menus and dictate Chinese. A new install starts with the languages of your system and keyboards; remove any you do not dictate in.
   - **None** (default): the model detects any language it knows.
   - **One**: Qwen3-ASR and Cohere Transcribe 2 Nano always transcribe as that language, which is the most reliable for short dictations. Parakeet cannot be told a language and keeps detecting among its 25.
   - **Several**: the model works out the language of each dictation by itself. No model can be limited to a set of languages. Switching language inside one sentence works better on Qwen3-ASR than on Nano.
