@@ -100,12 +100,15 @@ produce usable transcriptions, it must:
 - Expose that input under the tensor name **`audio/input/mel`**
 - Produce **text or token output** that Echophrase can decode into words
 
-If a model doesn't follow this contract, Echophrase will still load and run
-it - it just won't crash - but the output may be garbled, empty, or
-nonsensical. That's a sign the model is incompatible with Echophrase's
+If a model doesn't follow this contract, Echophrase will usually still load and
+run it, but the output may be garbled, empty, or nonsensical. That's a sign the model is incompatible with Echophrase's
 inference path, not a bug in the app. If you hit this, double-check that the
 model was actually exported for raw-waveform ASR input and not, say,
 mel-spectrogram or log-mel features computed outside the model.
+
+A badly broken model can close the whole app. Echophrase notices on the next start
+and does not load that model again by itself. It asks what to do: **Try Again** or
+**Choose Another Model**.
 
 That rules out mel-input encoder-decoder models (the same kind as Whisper):
 they still can't be imported. **Cohere Transcribe 2 Nano** is one of these, so

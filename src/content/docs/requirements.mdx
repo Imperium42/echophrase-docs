@@ -49,13 +49,13 @@ drivers beyond your normal GPU driver. There is no CUDA path. See
 Pulled directly from the desktop app's model registry - these are the exact
 models that ship today.
 
-| Model | Parameters | Min VRAM | Recommended GPU | Realtime speed |
-|-------|------------|----------|-----------------|----------------|
-| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3060 or better | 12× |
-| **Qwen3-ASR 0.6B** *(international, 52 languages)* | 0.6B | 4 GB | RTX 3060 or better | 2-6× |
-| **Cohere Transcribe 2 Nano** *(optional, 14 languages)* | 450M | None (GPU optional) | RTX 3060 or better | 2-5× |
-| **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | 2-5× |
-| **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | - |
+| Model | Parameters | Min VRAM | Recommended GPU | Mac | Realtime speed |
+|-------|------------|----------|-----------------|-----|----------------|
+| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3060 or better | M1 or newer, 8 GB memory | 12× |
+| **Qwen3-ASR 0.6B** *(international, 52 languages)* | 0.6B | 4 GB | RTX 3060 or better | M1 or newer, 16 GB memory | 2-6× |
+| **Cohere Transcribe 2 Nano** *(optional, 14 languages)* | 450M | None (GPU optional) | RTX 3060 or better | M1 or newer, 8 GB memory (runs on the CPU) | 2-5× |
+| **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | Any Apple Silicon Mac | 2-5× |
+| **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | Any Apple Silicon Mac | - |
 
 :::tip
 **More models on the way.** Echophrase is model-agnostic, so new backends can
