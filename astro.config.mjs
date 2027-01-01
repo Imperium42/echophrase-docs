@@ -180,6 +180,7 @@ export default defineConfig({
 								'developers/decisions/0017-no-streaming-transcription',
 								'developers/decisions/0018-directml-fixed-shape',
 								'developers/decisions/0019-no-beta-tags',
+								'developers/decisions/0020-linux-open-mic-default',
 							],
 						},
 					],
