@@ -1,0 +1,33 @@
+---
+title: "0020: Open Mic is the default on Linux"
+description: Why onboarding switches Linux to Open Mic instead of Push to Talk
+---
+
+**Status:** Accepted
+**Date:** By 2026-11-20 (already in the first commit of the public repo); the exact date is not recorded
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Push to Talk needs a hotkey that works while another app has focus. On Linux we cannot rely on one:
+
+- The library behind our hotkeys, `global-hotkey`, supports Linux on X11 only. Under Wayland an app cannot simply listen for keys meant for other windows, so the hotkey only works while Echophrase itself has focus.
+- On X11 there are gaps too. F13-F24 do not register on a stock keymap (see `KNOWN_ISSUES.md`).
+
+This is about the hotkey only. Copying to the clipboard and pasting at the cursor are separate features, and the app has code for both on Linux.
+
+## Decision
+
+On Linux, onboarding explains the limit and switches the recording mode to **Open Mic**: press record once, and the app keeps transcribing and pauses on silence. Push to Talk stays available in Settings.
+
+## Consequences
+
+- Dictation works on Linux without a global hotkey.
+- Open Mic is marked Beta and depends on voice detection, so Linux users start on the less proven mode.
+- The microphone stays open while Open Mic runs.
+- Canceling with Esc from another app is switched off on Linux, because registering shortcuts on the fly is unreliable there.
+
+## Alternatives considered
+
+- **Keep Push to Talk as the default.** Not chosen: on Wayland the main feature would look broken on first use.
+- **The desktop portal for global shortcuts, or reading input devices directly.** No evaluation is on record. Either could let us revisit this.

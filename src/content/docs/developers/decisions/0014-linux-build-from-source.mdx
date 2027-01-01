@@ -9,7 +9,11 @@ description: Why there are no official Linux binaries and no Linux GPU accelerat
 
 ## Context
 
-Official Linux builds existed up to v0.9.9, marked alpha. Linux has no counterpart to DirectML or CoreML that works without extra setup, and CUDA was removed in [0001](/developers/decisions/0001-no-cuda/). Several entries in `KNOWN_ISSUES.md` are specific to Linux, Wayland or WSL.
+Official Linux builds existed up to v0.9.9, marked alpha.
+
+Linux has no equivalent of DirectML yet: nothing that ships with the system and works on any vendor's GPU. The usual answer is CUDA, which we do not support ([0001](/developers/decisions/0001-no-cuda/)). That leaves the CPU.
+
+Several entries in `KNOWN_ISSUES.md` are specific to Linux, Wayland or WSL.
 
 The sources do not say why official builds stopped with v1.0.0 in particular, so no single reason is given here.
 
@@ -24,4 +28,4 @@ From v1.0.0, Linux is community-supported: built from source, CPU only, with no 
 - Transcription works, more slowly than on a GPU.
 - Linux fixes and packaging pull requests are welcome.
 
-GPU acceleration on Linux remains a wanted feature. It would be new design work, and this decision can be revisited if someone takes it on.
+GPU acceleration on Linux remains a wanted feature. It would be new design work. Revisit this if Linux gets a DirectML equivalent.
