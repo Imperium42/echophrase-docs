@@ -42,7 +42,7 @@ Measured on one PC (RTX 5080, i7-12700KF), model time only. Your times will diff
 
 ## Good to know
 
-- The model has two parts. The first can use your GPU on Windows. The second writes the text piece by piece and **always runs on the CPU**, where it is faster. Limited to 4 slow cores it took 209 ms for a 4.4 s clip instead of 122 ms, and on 2 slow cores 698 ms. The model list warns you if your PC has fewer than 4 cores. [Why it works this way](/developers/decisions/0021-cohere-nano-cpu-decoder/).
+- The model has two parts. The first can use your GPU on Windows. The second writes the text piece by piece and **always runs on the CPU**, where it is faster. Limited to 4 slow cores it took 209 ms for a 4.4 s clip instead of 122 ms, and on 2 slow cores 698 ms. [Why it works this way](/developers/decisions/0021-cohere-nano-cpu-decoder/).
 - Even on a weak CPU it stayed faster than Qwen3-ASR, which slows down too.
 - On macOS all of it runs on the CPU for now. We have not measured it there.
 - Language detection is less reliable under about 4 seconds. For short phrases, pick one language in Settings → Language → Spoken Languages.
