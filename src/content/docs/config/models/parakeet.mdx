@@ -1,0 +1,49 @@
+---
+title: Parakeet-TDT 0.6B v3
+description: 'The default model: the fastest, for English and 24 other European languages'
+---
+
+The default, and the fastest model in the list. Start here if it knows your language.
+
+## At a glance
+
+| | |
+|---|---|
+| **Languages** | 25: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Ukrainian |
+| **Download** | About 2.5 GB |
+| **Minimum** | GPU with 6 GB VRAM, or an M1 Mac with 8 GB memory |
+| **Recommended** | RTX 3060 or equivalent, or any Apple Silicon Mac |
+| **Speed in our test** | 58 ms for a 4.4 s clip, 95 ms for 28.5 s |
+| **Memory in our test** | 2.8 GB GPU memory, 0.5 GB RAM |
+| **License** | CC-BY-4.0 |
+| **Source** | [NVIDIA](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) |
+
+Measured on one PC (RTX 5080, i7-12700KF), model time only. Your times will differ.
+
+## Use it when
+
+- You dictate in English or another European language from the list.
+- You want text to appear as soon as you let go of the key.
+
+## Strengths
+
+- By far the fastest here: about 2 to 7 times faster than Nano, and 16 times or more faster than Qwen3-ASR.
+- Writes punctuation and capital letters.
+- Detects the language by itself.
+
+## Weaknesses
+
+- No Chinese, Japanese, Korean, Arabic or other languages outside the list.
+- Weak at Greek: 34.8% of words wrong in a comparison published by Cohere, against 7.4% for Nano. Pick [Nano](/config/models/cohere-nano/) for Greek.
+- The largest download.
+
+## Good to know
+
+- It cannot be told which language you speak; it always detects it. Your Spoken Languages still decide which model is recommended.
+- Switching language inside one sentence is not something we have tested.
+- It can run without a GPU, but more slowly.
+
+## See also
+
+- [All models](/config/models/)
+- [Benchmarks](/benchmarks/)

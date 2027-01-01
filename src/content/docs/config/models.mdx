@@ -10,19 +10,21 @@ pick from in Settings.
 
 ## Available Models
 
+Each model has its own page with languages, requirements, strengths and weaknesses: pick one in the table.
+
 | Model | Parameters | Min VRAM | Recommended GPU | Mac | Realtime speed |
 |-------|------------|----------|-----------------|-----|----------------|
-| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3060 or better | M1 or newer, 8 GB memory | 12× |
-| **Qwen3-ASR 0.6B** *(international)* | 0.6B | 4 GB | RTX 3060 or better | M1 or newer, 16 GB memory | 2-6× |
-| **Cohere Transcribe 2 Nano** *(optional, multilingual)* | 450M | None (GPU optional) | RTX 3060 or better | M1 or newer, 8 GB memory (runs on the CPU) | 2-5× |
-| **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | Any Apple Silicon Mac | 2-5× |
-| **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | Any Apple Silicon Mac | - |
+| [**Parakeet-TDT 0.6B v3**](/config/models/parakeet/) *(default)* | 0.6B | 6 GB | RTX 3060 or better | M1 or newer, 8 GB memory | 12× |
+| [**Qwen3-ASR 0.6B**](/config/models/qwen3-asr/) *(international)* | 0.6B | 4 GB | RTX 3060 or better | M1 or newer, 16 GB memory | 2-6× |
+| [**Cohere Transcribe 2 Nano**](/config/models/cohere-nano/) *(optional, multilingual)* | 450M | None (GPU optional), 4-core CPU | RTX 3060 or better | M1 or newer, 8 GB memory (runs on the CPU) | 2-5× |
+| [**Parakeet Lite**](/config/models/parakeet-lite/) | 120M | None (GPU optional) | Any modern GPU, even integrated | Any Apple Silicon Mac | 2-5× |
+| [**T5-Mini Grammar**](/config/models/t5-mini-grammar/) *(post-process)* | Mini | - | Any GPU | Any Apple Silicon Mac | - |
 
 ### Language coverage
 
 - **Parakeet-TDT 0.6B v3**: 25 European languages with automatic detection
-- **Qwen3-ASR 0.6B**: **52 languages** including Chinese (Mandarin, Cantonese,
-  and 20+ dialects), Japanese, Korean, Arabic, Hindi, Thai, Vietnamese, and
+- **Qwen3-ASR 0.6B**: **30 languages and 22 Chinese dialects**, including Mandarin
+  and Cantonese, Japanese, Korean, Arabic, Hindi, Thai, Vietnamese, and
   the major European languages, with strong mixed English/Chinese
   code-switching in a single sentence
 - **Cohere Transcribe 2 Nano**: 14 languages: English, French, German,
@@ -32,7 +34,7 @@ pick from in Settings.
 
 :::tip
 **Speak Chinese, Japanese, Korean, or another non-European language?** Pick
-**Qwen3-ASR 0.6B** (52 languages) or **Cohere Transcribe 2 Nano** (14
+**Qwen3-ASR 0.6B** (30 languages) or **Cohere Transcribe 2 Nano** (14
 languages). Echophrase recommends the fastest model that knows your
 [Spoken Languages](/config/settings/#language) and runs on your hardware, or
 your system language when you have not chosen any: Parakeet for the European
@@ -47,22 +49,9 @@ is one of your Spoken Languages and Chinese is not.
 
 ## Cohere Transcribe 2 Nano
 
-An optional multilingual model from Cohere, released under Apache-2.0. Parakeet
-stays the default. Source: [Cohere's announcement](https://cohere.com/blog/transcribe-2).
-
-- **Download**: about 1.3 GB on Windows, 0.5 GB on macOS.
-- **Speed**: slower than Parakeet (see [Benchmarks](/benchmarks/#cohere-transcribe-2-nano)).
-  On Windows it uses your GPU through DirectML for part of the work and your CPU
-  for the rest, and runs entirely on the CPU if the GPU can't be used or isn't
-  faster. When it uses the GPU, it takes about 1.25 GB of GPU memory. On macOS
-  it runs on the CPU for now.
-- **Language**: it can detect the language itself, but that is less reliable on
-  recordings shorter than about 4 seconds. If you dictate short phrases, pick
-  your language in Settings → Language → Spoken Languages.
-- **Clean mode**: with **Remove Filler Words** on (the default), the model itself
-  leaves out "um", "uh" and repeated words. Turn it off and the model keeps most
-  of them, though it can still skip some. This has only been checked in English.
-  See [Recording settings](/config/settings/#recording).
+An optional multilingual model. Parakeet stays the default. Part of it always runs on your CPU, so it needs
+4 cores or more and is slower on a weak CPU, even with a good GPU. Requirements, clean mode, language tips and
+everything else: [Cohere Transcribe 2 Nano](/config/models/cohere-nano/).
 
 ### Model formats
 

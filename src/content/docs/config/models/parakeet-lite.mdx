@@ -1,0 +1,44 @@
+---
+title: Parakeet Lite 120M
+description: 'The smallest speech model: English only, runs on any PC or Mac'
+---
+
+The smallest speech model, for computers without a strong GPU.
+
+## At a glance
+
+| | |
+|---|---|
+| **Languages** | English only |
+| **Download** | About 0.5 GB |
+| **Minimum** | Any supported PC or Mac, no GPU needed |
+| **Recommended** | Any modern GPU, even integrated |
+| **Speed in our test** | Not measured |
+| **Memory in our test** | Not measured |
+| **Source** | [NVIDIA](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1) |
+
+## Use it when
+
+- You dictate in English on an older PC or a laptop without a dedicated GPU.
+- Disk space or memory is tight.
+
+## Strengths
+
+- Runs on almost anything.
+- Small download.
+
+## Weaknesses
+
+- **No punctuation and no capital letters.** NVIDIA built it that way.
+- English only.
+- Much smaller than the other models, so expect more mistakes.
+
+## Good to know
+
+- [T5-Mini Grammar](/config/models/t5-mini-grammar/) can correct its text afterwards. We have not measured how well it restores punctuation.
+- If you have 4 or more CPU cores, [Nano](/config/models/cohere-nano/) also runs without a GPU and writes punctuation.
+
+## See also
+
+- [All models](/config/models/)
+- [Benchmarks](/benchmarks/)

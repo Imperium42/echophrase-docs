@@ -1,0 +1,50 @@
+---
+title: Qwen3-ASR 0.6B
+description: 'The widest language coverage: 30 languages and 22 Chinese dialects, but the slowest'
+---
+
+The model that knows the most languages. It is also the slowest and needs the most memory.
+
+## At a glance
+
+| | |
+|---|---|
+| **Languages** | 30: Arabic, Cantonese, Chinese (Mandarin), Czech, Danish, Dutch, English, Filipino, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Macedonian, Malay, Persian, Polish, Portuguese, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Vietnamese. Plus 22 Chinese dialects |
+| **Download** | About 2 GB |
+| **Minimum** | GPU with 4 GB VRAM, or an M1 Mac with 16 GB memory |
+| **Recommended** | GPU with 8 GB VRAM or more (RTX 3060 class) |
+| **Speed in our test** | 950 ms for a 4.4 s clip, 6.8 s for 28.5 s |
+| **Memory in our test** | 5.9 GB GPU memory, 2.2 GB RAM |
+| **License** | Apache-2.0 |
+| **Source** | [Alibaba Qwen](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) |
+
+Measured on one PC (RTX 5080, i7-12700KF), model time only. Your times will differ.
+
+## Use it when
+
+- You speak Cantonese, another Chinese dialect, or a language only this model knows, such as Hindi, Thai, Turkish or Indonesian.
+- You switch between English and Chinese inside one sentence.
+- Chinese accuracy matters more to you than speed.
+
+## Strengths
+
+- The widest coverage of any model here.
+- You can tell it which language you speak, or let it detect.
+- Slightly fewer mistakes than Nano in Mandarin in Cohere's comparison (7.7% against 8.8%).
+
+## Weaknesses
+
+- Slow, above all for long dictations.
+- Uses the most memory. It took 5.9 GB in our test on a 16 GB card, and we have not tried it on a 4 GB one.
+- More mistakes than Nano in most languages both know, in Cohere's comparison, such as Japanese (8.5% against 4.2%).
+
+## Good to know
+
+- You may see "52 languages" elsewhere. That counts the 22 dialects as languages.
+- Chinese output can be Simplified or Traditional: Settings → Voice Model → Chinese script.
+- Mixing languages is described by others as a strength; we have only tried it lightly.
+
+## See also
+
+- [All models](/config/models/)
+- [Benchmarks](/benchmarks/)

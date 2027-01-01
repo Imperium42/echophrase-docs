@@ -9,18 +9,20 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 
 ## 可用模型
 
+每個模型都有自己的頁面，說明語言、需求和優缺點，請點選表格中的名稱。
+
 | 模型 | 參數量 | 最低 VRAM | 建議 GPU | Mac | 即時速度 |
 |------|--------|----------|----------|-----|---------|
-| **Parakeet-TDT 0.6B v3** *（預設）* | 0.6B | 6 GB | RTX 3060 或更佳 | M1 或更新，8 GB 記憶體 | 12× |
-| **Qwen3-ASR 0.6B** *（國際多語言）* | 0.6B | 4 GB | RTX 3060 或更佳 | M1 或更新，16 GB 記憶體 | 2-6× |
-| **Cohere Transcribe 2 Nano** *（選用，多語言）* | 450M | 無（GPU 可選） | RTX 3060 或更佳 | M1 或更新，8 GB 記憶體（使用 CPU） | 2-5× |
-| **Parakeet Lite** | 120M | 無（GPU 可選） | 任何現代 GPU，內建顯卡亦可 | 任何 Apple 晶片的 Mac | 2-5× |
-| **T5-Mini Grammar** *（後處理）* | Mini | - | 任何 GPU | 任何 Apple 晶片的 Mac | - |
+| [**Parakeet-TDT 0.6B v3**](/zh-Hant/config/models/parakeet/) *（預設）* | 0.6B | 6 GB | RTX 3060 或更佳 | M1 或更新，8 GB 記憶體 | 12× |
+| [**Qwen3-ASR 0.6B**](/zh-Hant/config/models/qwen3-asr/) *（國際多語言）* | 0.6B | 4 GB | RTX 3060 或更佳 | M1 或更新，16 GB 記憶體 | 2-6× |
+| [**Cohere Transcribe 2 Nano**](/zh-Hant/config/models/cohere-nano/) *（選用，多語言）* | 450M | 無（GPU 可選），4 核心 CPU | RTX 3060 或更佳 | M1 或更新，8 GB 記憶體（使用 CPU） | 2-5× |
+| [**Parakeet Lite**](/zh-Hant/config/models/parakeet-lite/) | 120M | 無（GPU 可選） | 任何現代 GPU，內建顯卡亦可 | 任何 Apple 晶片的 Mac | 2-5× |
+| [**T5-Mini Grammar**](/zh-Hant/config/models/t5-mini-grammar/) *（後處理）* | Mini | - | 任何 GPU | 任何 Apple 晶片的 Mac | - |
 
 ### 語言涵蓋範圍
 
 - **Parakeet-TDT 0.6B v3**：25 種歐洲語言，自動偵測
-- **Qwen3-ASR 0.6B**：**52 種語言**，包括中文（普通話、粵語及 20 多種方言）、
+- **Qwen3-ASR 0.6B**：**30 種語言和 22 種中文方言**，包括普通話、粵語、
   日語、韓語、阿拉伯語、印地語、泰語、越南語及主要歐洲語言，並支援同一句話中
   的中英夾雜（code-switching）
 - **Cohere Transcribe 2 Nano**：14 種語言：英語、法語、德語、義大利語、西班牙語、
@@ -28,7 +30,7 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 - **Parakeet Lite**：僅英語
 
 :::tip
-**說中文、日語、韓語或其他非歐洲語言？** 請選擇 **Qwen3-ASR 0.6B**（52 種語言）
+**說中文、日語、韓語或其他非歐洲語言？** 請選擇 **Qwen3-ASR 0.6B**（30 種語言）
 或 **Cohere Transcribe 2 Nano**（14 種語言）。Echophrase 會推薦支援您的
 [口說語言](/zh-Hant/config/settings/#語言)、而且您的硬體跑得動的最快模型；
 沒有選擇口說語言時，則以系統語言為準：Parakeet 支援的歐洲語言推薦 Parakeet；
@@ -41,20 +43,8 @@ Echophrase 內建一個經過篩選的模型登錄表。下方資料直接對應
 
 ## Cohere Transcribe 2 Nano
 
-Cohere 推出的選用多語言模型，採用 Apache-2.0 授權。預設模型仍然是 Parakeet。
-資料來源：[Cohere 的發表文章](https://cohere.com/blog/transcribe-2)。
-
-- **下載大小**：Windows 約 1.3 GB，macOS 約 0.5 GB。
-- **速度**：比 Parakeet 慢（見[基準測試](/zh-Hant/benchmarks/#cohere-transcribe-2-nano)）。
-  在 Windows 上，一部分運算透過 DirectML 交給 GPU，其餘由 CPU 處理；GPU 無法使用
-  或沒有比較快時，會全部改用 CPU。使用 GPU 時約佔 1.25 GB 視訊記憶體。在 macOS 上
-  目前只用 CPU。
-- **語言**：可以自動偵測語言，但錄音短於約 4 秒時比較容易判斷錯誤。如果您常聽寫
-  短句，建議在設定 → 語言 → 口說語言中直接指定語言。
-- **乾淨模式**：開啟**移除填充詞**（預設開啟）時，模型本身就會省略「um」、「uh」
-  和重複的字詞；關閉後，大多數會保留，但模型仍可能略過一些。目前只確認過英語的
-  效果。詳見
-  [錄音設定](/zh-Hant/config/settings/#錄音)。
+選用的多語言模型，預設仍然是 Parakeet。它有一部分一律在 CPU 上執行，因此需要 4 核心以上；即使 GPU 很好，CPU 較弱時也會變慢。
+需求、乾淨模式、語言建議等詳見 [Cohere Transcribe 2 Nano](/zh-Hant/config/models/cohere-nano/)。
 
 ### 模型格式
 

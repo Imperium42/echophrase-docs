@@ -112,7 +112,22 @@ export default defineConfig({
 				{
 					label: 'Configuration',
 					translations: t('設定', '配置'),
-					items: ['config/settings', 'config/models', 'config/gpu'],
+					items: [
+						'config/settings',
+						{
+							label: 'Models',
+							translations: t('模型', '模型'),
+							items: [
+								'config/models',
+								'config/models/parakeet',
+								'config/models/parakeet-lite',
+								'config/models/qwen3-asr',
+								'config/models/cohere-nano',
+								'config/models/t5-mini-grammar',
+							],
+						},
+						'config/gpu',
+					],
 				},
 				{
 					label: 'Troubleshooting',

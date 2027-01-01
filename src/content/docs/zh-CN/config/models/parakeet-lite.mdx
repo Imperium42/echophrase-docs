@@ -1,0 +1,44 @@
+---
+title: Parakeet Lite 120M
+description: '最小的语音模型：仅英语，任何 PC 或 Mac 都能运行'
+---
+
+最小的语音模型，适合没有强力 GPU 的电脑。
+
+## 概览
+
+| | |
+|---|---|
+| **语言** | 仅英语 |
+| **下载大小** | 约 0.5 GB |
+| **最低要求** | 任何受支持的 PC 或 Mac，不需要 GPU |
+| **推荐配置** | 任何现代 GPU，集成显卡也可以 |
+| **实测速度** | 尚未测量 |
+| **实测内存用量** | 尚未测量 |
+| **来源** | [NVIDIA](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1) |
+
+## 适合的情况
+
+- 您在较旧的电脑或没有独立 GPU 的笔记本上用英语听写。
+- 磁盘空间或内存有限。
+
+## 优点
+
+- 几乎任何硬件都能运行。
+- 下载文件小。
+
+## 缺点
+
+- **没有标点符号，也不分大小写。** 这是 NVIDIA 的设计。
+- 仅支持英语。
+- 模型比其他的小很多，错误可能较多。
+
+## 使用须知
+
+- [T5-Mini Grammar](/zh-CN/config/models/t5-mini-grammar/) 可以事后修正文字；我们尚未测量它补回标点的效果。
+- 如果您的 CPU 有 4 个以上核心，[Nano](/zh-CN/config/models/cohere-nano/) 不用 GPU 也能运行，而且会加标点。
+
+## 延伸阅读
+
+- [所有模型](/zh-CN/config/models/)
+- [基准测试](/zh-CN/benchmarks/)

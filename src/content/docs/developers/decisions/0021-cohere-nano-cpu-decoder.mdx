@@ -29,7 +29,8 @@ The published encoder fails on DirectML, because 139 of its `Reshape` nodes use 
 ## Consequences
 
 - The app recommends Nano for languages it covers and Parakeet does not.
-- The decoder takes most of the time, so a slow CPU makes Nano slower even with a good GPU.
+- The decoder takes most of the time, so a slow CPU makes Nano slower even with a good GPU. Limited to 4 slow cores, a 4.4 s clip took 209 ms instead of 122 ms, and on 2 slow cores 698 ms.
+- The app warns on a PC with fewer than 4 cores, but still recommends Nano there. Qwen3-ASR slows down on a weak CPU too (1391 ms on 4 slow cores), so switching to it would make things worse.
 - The correction is tied to one exact file, checked by hash at every load. A new export needs a new check. If anything does not match, the encoder runs on the CPU.
 - CoreML was not measured. Recommending Nano on a Mac is an assumption, to be replaced by a measurement.
 
