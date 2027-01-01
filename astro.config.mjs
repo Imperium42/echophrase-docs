@@ -153,6 +153,7 @@ export default defineConfig({
 								'developers/deep-dives/windows-tray-icon',
 								'developers/deep-dives/silero-vad-v5',
 								'developers/deep-dives/model-load-baselines',
+								'developers/deep-dives/accelerated-variants',
 								'developers/deep-dives/audio-normalization',
 							],
 						},
