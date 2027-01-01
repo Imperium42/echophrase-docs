@@ -37,6 +37,10 @@ export default defineConfig({
 		'/mcp': '/mcp-server/',
 		'/zh-Hant/mcp': '/zh-Hant/mcp-server/',
 		'/zh-CN/mcp': '/zh-CN/mcp-server/',
+		// Removed feature (ADR 0013). App versions up to v1.5.1 still link here.
+		'/features/custom-models': '/config/models/',
+		'/zh-Hant/features/custom-models': '/zh-Hant/config/models/',
+		'/zh-CN/features/custom-models': '/zh-CN/config/models/',
 	},
 	integrations: [
 		// Replaces the sitemap Starlight adds by itself, only to add the filter.
@@ -96,7 +100,6 @@ export default defineConfig({
 						'features/hotkeys',
 						'features/modes',
 						'features/offline',
-						'features/custom-models',
 					],
 				},
 				{
