@@ -23,7 +23,7 @@ The published encoder fails on DirectML, because 139 of its `Reshape` nodes use 
 
 - Ship Nano as an optional model. Parakeet stays the default, and Qwen3-ASR stays for the languages Nano lacks.
 - Run the encoder on DirectML, with those 139 attributes corrected in memory. The downloaded file is not changed.
-- Run the decoder on the CPU, where it is also faster.
+- Run the decoder on the CPU. It writes one token at a time, and each small step would be a round trip to the GPU. It took about 5 ms per token on the CPU (4 threads) against about 35 ms on DirectML. The DirectML figure comes from a different export of the model, because the decoder we ship does not run there at all.
 - On macOS, run the whole model on the CPU.
 
 ## Consequences
