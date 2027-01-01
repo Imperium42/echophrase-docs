@@ -70,7 +70,7 @@ Windows Hyper-V silently reserves random port ranges, and the reservations move.
 
 ## macOS (Apple Silicon)
 
-- Apple Silicon only (M1 or newer). Intel Macs are not supported. macOS 13.3 or newer is required, because ONNX Runtime 1.24 uses C++20 `std::to_chars`.
+- Apple Silicon only (M1 or newer). Intel Macs are not supported. macOS 14 or newer is required, because the Core ML speech models need it (see [ADR 0026](/developers/decisions/0026-core-ml-macos-14/)). ONNX Runtime 1.24 by itself needs 13.3, for C++20 `std::to_chars`.
 - Install the Xcode Command Line Tools (`xcode-select --install`), then run `bun run tauri:dev:mac`.
 - Auto-paste sends a synthetic Cmd+V and needs the Accessibility permission. This is also why there is no Mac App Store build: the sandbox blocks that keystroke.
 
