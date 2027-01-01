@@ -1,0 +1,28 @@
+---
+title: "0013: Unloading an idle model is opt-in"
+description: Why the speech model stays in memory unless the user asks for it to be unloaded
+---
+
+**Status:** Accepted
+**Date:** 2026-11-16 (measured), shipped 2026-11-20 in v0.9.8
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+The loaded model stays in memory for the life of the app, so dictation starts at once. When Echophrase sits in the tray for hours, that memory competes with other programs, such as games.
+
+Unloading has a price: the next recording needs the model back, about 7 s on a warm shader cache and longer on a cold one.
+
+## Decision
+
+Offer "Unload model, idle for X mins" in Settings > Optimization, **off by default**. When on, the default wait is 10 minutes (1 to 120 allowed).
+
+## Consequences
+
+- By default the app favors a fast first dictation over low idle memory.
+- With the setting on, the next recording reloads the model in the background while the user is speaking, which usually hides most of the wait. A short dictation still has to wait.
+- The model is never unloaded while recording or transcribing.
+
+## Alternatives considered
+
+- **On by default.** Not chosen: a tool meant to respond instantly would sometimes take seconds, for a reason the user never picked.

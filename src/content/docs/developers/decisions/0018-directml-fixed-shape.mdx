@@ -1,0 +1,33 @@
+---
+title: "0018: One fixed input shape on DirectML, with a parakeet-rs fork"
+description: Why Parakeet input is padded to 40 seconds on Windows GPUs and parakeet-rs is pinned to our fork
+---
+
+**Status:** Accepted
+**Date:** 2026-12-02
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+A DirectML session runs only the first input shape it sees on a fast path. Any other length costs about 200 ms more. Dictations almost never repeat a length, so nearly every one was slow, with no error to show for it.
+
+## Decision
+
+- On DirectML, pad the encoder **features** to one fixed 40 s shape and make the warm-up at load the first inference.
+- Time a short clip both ways at load, and keep the padding only if it is not slower.
+- Pin `parakeet-rs` to our fork (0.4.4 plus two commits), which adds the padding and lets the app choose the decoder file.
+
+## Consequences
+
+- A 4.4 s clip went from 186 ms to 62 ms and a 28.5 s clip from 284 ms to 133 ms, with identical text (RTX 5080).
+- GPU memory did not go up in our test.
+- CPU and CoreML never pad. On a CPU the padding made the same clip about 8 times slower, and DirectML can fall back to the CPU silently, which is why the app measures.
+- The warm-up must stay the first inference. Reordering it breaks nothing visibly and only loses the speed.
+- The fork has to be rebased on each `parakeet-rs` upgrade, until upstream ships both changes.
+
+## Alternatives considered
+
+- **Pad the audio instead.** Rejected: simpler, and it needs no fork, but it returned empty text on a real voice recording. Clean synthetic speech passed and hid the problem.
+- **DirectML session options.** Turning off graph fusion or the memory arena changed nothing.
+
+See `KNOWN_ISSUES.md` ("DirectML: only the first input shape is fast").
