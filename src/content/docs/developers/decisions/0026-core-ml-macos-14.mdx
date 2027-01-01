@@ -1,5 +1,5 @@
 ---
-title: "0011: Core ML inference on Apple Silicon, macOS 14 minimum"
+title: "0026: Core ML inference on Apple Silicon, macOS 14 minimum"
 description: Parakeet runs through Apple Core ML on the GPU or Neural Engine on Mac, as a per-model accelerated variant, and the minimum macOS rises from 13.3 to 14
 ---
 
@@ -28,7 +28,7 @@ The Core ML model files are Core ML specification version 8 and declare macOS 14
 
 1. Parakeet TDT v3 on Apple Silicon runs through Core ML, encoder on the GPU or Neural Engine, called from Rust with `objc2-core-ml`. There is no CUDA and no Swift toolchain in the build.
 2. It is built as a model-agnostic mechanism, with Parakeet v3 as its first user: a registry entry declares a model's accelerated variant (engine, files with SHA256), one loader tries the variant and falls back to the CPU path, and one rule reports what a model really runs on. Other models opt in with a registry entry when an engine passes the same gates for them.
-3. The extra model files (about 483 MB) are offered through the Model Update prompt and never fetched without a yes ([0010](/developers/decisions/0010-no-download-without-consent/)). A user who declines stays on the CPU path.
+3. The extra model files (about 483 MB) are offered through the Model Update prompt and never fetched without a yes ([0025](/developers/decisions/0025-no-download-without-consent/)). A user who declines stays on the CPU path.
 4. The supported minimum macOS rises from 13.3 to 14. On macOS 13 the app shows an end-of-life notice in place of the update prompt the first time a newer release exists, then stops checking for updates on that machine (a local flag, cleared by itself once macOS is updated). `minimumSystemVersion` in `tauri.conf.json5` stays at 13.3, and Core ML is gated at runtime to macOS 14.
 5. Gates before it is on by default: at or below Hushpen's time at 5, 15 and 30 s on the same Mac, word error rate within 0.3 points of the CPU path on real speech, no dropped sentence, peak memory within 1.5x, no visible first-run stall.
 

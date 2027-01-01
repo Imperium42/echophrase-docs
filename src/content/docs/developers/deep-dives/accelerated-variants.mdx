@@ -3,7 +3,7 @@ title: Accelerated variants (GPU on Mac)
 description: How a model gets a GPU copy in the platform's own format, how it is offered and loaded, and the steps to add one for another model
 ---
 
-An accelerated variant is a second copy of a model in the platform's own format, run on the GPU or Neural Engine where the model's normal (ONNX) path runs on the CPU. There are two, both on Apple Core ML: Parakeet TDT 0.6B v3 and Cohere Transcribe 2 Nano. The why is in [ADR 0011](/developers/decisions/0011-core-ml-macos-14/); this page is the how.
+An accelerated variant is a second copy of a model in the platform's own format, run on the GPU or Neural Engine where the model's normal (ONNX) path runs on the CPU. There are two, both on Apple Core ML: Parakeet TDT 0.6B v3 and Cohere Transcribe 2 Nano. The why is in [ADR 0026](/developers/decisions/0026-core-ml-macos-14/); this page is the how.
 
 ## Why ONNX Runtime's CoreML provider is not used
 
@@ -23,7 +23,7 @@ On Apple Silicon the Parakeet and Cohere loaders get no GPU provider, so they ru
 
 ## Rules
 
-1. **Nothing downloads without a yes.** A variant's files are a Model Update with a `source` (another repo, pinned to a full commit). They are never in the model's own `model_files`, so a normal download never fetches them. See [ADR 0010](/developers/decisions/0010-no-download-without-consent/).
+1. **Nothing downloads without a yes.** A variant's files are a Model Update with a `source` (another repo, pinned to a full commit). They are never in the model's own `model_files`, so a normal download never fetches them. See [ADR 0025](/developers/decisions/0025-no-download-without-consent/).
 2. **One rule decides where it applies.** The update's `used_on` function (for Core ML: `coreml_variant_runs_on`) is asked by the offer, the loader and the label. The loader asks on every call, so choosing the CPU in Settings takes effect at once. Never add a second check somewhere else.
 3. **A failing variant never fails a dictation.** `accelerated::transcribe` and `accelerated::preload` return `None` when there is no variant or it just failed, and the caller runs its own path. A failure turns the variant off until the model is reloaded. The exception is when the user has deleted the model's own files: there is nothing to fall back to, so that dictation fails and the variant is tried again on the next one.
 4. **The normal model is not loaded while the variant works.** Preload returns as soon as the variant is up, so the ONNX model (about 2.7 GB for Parakeet v3) stays out of memory.

@@ -1,5 +1,5 @@
 ---
-title: "0012: Recordings longer than 3 minutes"
+title: "0027: Recordings longer than 3 minutes"
 description: Open proposal to raise the 180 second recording ceiling where the engine keeps memory flat, starting with Core ML on Apple Silicon
 ---
 
@@ -12,7 +12,7 @@ A live recording stops at 180 seconds at most. The user sets the cap in Settings
 
 The ceiling exists mostly because of memory. The Parakeet ONNX encoder's working memory grows much faster than clip length, and ONNX Runtime keeps the peak for the life of the session: one 300 s call pushed a real Windows install to about 4.5 GB (2026-11-14). Chunking (`transcription/chunking.rs`) now bounds that by cutting audio over 40 s into chunks of about 30 s, but the ceiling was never revisited.
 
-[ADR 0011](/developers/decisions/0011-core-ml-macos-14/) adds a Core ML engine for Parakeet on Apple Silicon. Its model takes a fixed 15 s window, so long audio is always cut into overlapping windows whose token sequences are merged. Memory should therefore stay flat however long the recording is, and speed held at length in the spike (3 min 54 s of audio: 925 ms, against 3564 ms on the CPU path). That makes a higher ceiling plausible there first.
+[ADR 0026](/developers/decisions/0026-core-ml-macos-14/) adds a Core ML engine for Parakeet on Apple Silicon. Its model takes a fixed 15 s window, so long audio is always cut into overlapping windows whose token sequences are merged. Memory should therefore stay flat however long the recording is, and speed held at length in the spike (3 min 54 s of audio: 925 ms, against 3564 ms on the CPU path). That makes a higher ceiling plausible there first.
 
 Not known yet:
 
