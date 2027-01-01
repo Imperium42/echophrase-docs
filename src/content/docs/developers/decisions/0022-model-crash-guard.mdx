@@ -1,0 +1,27 @@
+---
+title: "0022: Do not reload a model that closed the app"
+description: Why a model that took the app down is blocked until the user chooses Try Again
+---
+
+**Status:** Accepted
+**Date:** 2026-12-31
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+A bad model, a custom import above all, can crash inside native ONNX Runtime or GPU driver code. No Rust error handling sees that: the process is gone. The app loads the last model at startup, so the next start would crash the same way, and the user could never reach Settings to pick another.
+
+## Decision
+
+Write a marker file (`model-loading.json`, next to `settings.yaml`) naming the model while it loads, and clear it when loading ends, errors included. A marker found at startup blocks that model until the user picks **Try Again**.
+
+## Consequences
+
+- The app always starts, and the user can choose another model.
+- A power cut or a killed process during loading looks the same as a crash. The prompt therefore says the app "closed unexpectedly", not that the model crashed.
+- Every new way to load a model must hold the marker, and every exit must go through `shutdown::force_exit` ([0003](/developers/decisions/0003-force-exit-on-windows/)), or quitting during a load would count as a crash.
+- Nothing is reported anywhere. The file stays on the user's machine.
+
+## Alternatives considered
+
+- **Load models in a separate process.** No evaluation is on record. It would contain a crash fully, at the cost of a second process.

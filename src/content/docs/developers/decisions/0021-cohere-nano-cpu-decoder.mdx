@@ -1,0 +1,42 @@
+---
+title: "0021: Cohere Transcribe 2 Nano, with its decoder on the CPU"
+description: Why Nano is an optional model and only its encoder uses the GPU
+---
+
+**Status:** Accepted
+**Date:** 2026-12-30
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Parakeet is fast but knows no Chinese, Japanese, Korean, Vietnamese or Arabic. Qwen3-ASR knows them but is slow and needs a lot of GPU memory ([0011](/developers/decisions/0011-qwen3-asr-multilingual/)). Cohere Transcribe 2 Nano (450M, Apache-2.0) covers 14 languages and sits between the two. On an RTX 5080, for a 4.4 s clip:
+
+| Model | Time | GPU memory |
+|---|---:|---:|
+| Parakeet TDT 0.6B v3 | 58 ms | 2,786 MB |
+| Cohere Transcribe 2 Nano | 144 ms | 1,247 MB |
+| Qwen3-ASR 0.6B | 950 ms | 5,853 MB |
+
+The published encoder fails on DirectML, because 139 of its `Reshape` nodes use an attribute DirectML rejects. The decoder uses the same attribute and needs it.
+
+## Decision
+
+- Ship Nano as an optional model. Parakeet stays the default, and Qwen3-ASR stays for the languages Nano lacks.
+- Run the encoder on DirectML, with those 139 attributes corrected in memory. The downloaded file is not changed.
+- Run the decoder on the CPU, where it is also faster.
+- On macOS, run the whole model on the CPU.
+
+## Consequences
+
+- The app recommends Nano for languages it covers and Parakeet does not.
+- The decoder takes most of the time, so a slow CPU makes Nano slower even with a good GPU.
+- The correction is tied to one exact file, checked by hash at every load. A new export needs a new check. If anything does not match, the encoder runs on the CPU.
+- CoreML was not measured. Recommending Nano on a Mac is an assumption, to be replaced by a measurement.
+
+## Alternatives considered
+
+- **Replace Parakeet with Nano.** Rejected: 2 to 7 times slower for the languages both know.
+- **Drop Qwen3-ASR.** Rejected: Nano covers far fewer languages.
+- **Ship the larger 2B model.** Not measured and not shipped.
+
+See `KNOWN_ISSUES.md` ("DirectML: Reshape with allowzero=1 fails") and `BENCHMARKS.md`.
