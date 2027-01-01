@@ -1,0 +1,31 @@
+---
+title: "0023: One Spoken Languages list for all models"
+description: Why the languages a user dictates in are one global setting, not one per model
+---
+
+**Status:** Accepted
+**Date:** 2026-12-31
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+The spoken language used to be a dropdown under the voice model, with "auto" or one language. People who dictate in two languages could not say so. The automatic model choice looked at the system language instead, which gave some European systems a much slower model than they needed.
+
+While building the replacement, we considered remembering a separate language choice for each model.
+
+## Decision
+
+One global list, **Spoken Languages** in Settings > Language. It describes the person, not the model. The old `language` key stays in `settings.yaml`, derived from the list: the language if there is exactly one, otherwise `auto`.
+
+## Consequences
+
+- The same list drives what the model is told, the model filter, the recommendation and the warning when a model lacks a language.
+- Switching models never changes the list. If the new model lacks a language, the app says so.
+- No model can be limited to a set of languages. With two or more chosen, the model still detects by itself, and the interface must not suggest otherwise.
+- New installs start with the languages of the system and its keyboards. Existing installs are left as they are.
+- Nothing that reads `language` breaks.
+
+## Alternatives considered
+
+- **Remember languages per model.** Rejected: the languages someone speaks do not change with the model, and a list that changes by itself would hide the missing-language warning.
+- **Follow the interface language.** Rejected: many people use an English interface and dictate in another language.

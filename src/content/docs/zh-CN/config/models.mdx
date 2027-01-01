@@ -9,26 +9,42 @@ Echophrase 内置一个经过筛选的模型登录表。下方数据直接对应
 
 ## 可用模型
 
-| 模型 | 参数量 | 最低 VRAM | 建议 GPU | 实时速度 |
-|------|--------|----------|----------|---------|
-| **Parakeet-TDT 0.6B v3** *（默认）* | 0.6B | 6 GB | RTX 3080 或更佳 | 12× |
-| **Qwen3-ASR 0.6B** *（国际多语言）* | 0.6B | 4 GB | RTX 3060 或更佳 | 2-6× |
-| **Parakeet Lite** | 120M | 无（GPU 可选） | 任何现代 GPU，内置显卡亦可 | 2-5× |
-| **T5-Mini Grammar** *（后处理）* | Mini | - | 任何 GPU | - |
+每个模型都有自己的页面，说明语言、要求和优缺点，请点击表格中的名称。
+
+| 模型 | 参数量 | 最低 VRAM | 建议 GPU | Mac | 实时速度 |
+|------|--------|----------|----------|-----|---------|
+| [**Parakeet-TDT 0.6B v3**](/zh-CN/config/models/parakeet/) *（默认）* | 0.6B | 6 GB | RTX 3060 或更佳 | M1 或更新，8 GB 内存 | 12× |
+| [**Qwen3-ASR 0.6B**](/zh-CN/config/models/qwen3-asr/) *（国际多语言）* | 0.6B | 4 GB | RTX 3060 或更佳 | M1 或更新，16 GB 内存 | 2-6× |
+| [**Cohere Transcribe 2 Nano**](/zh-CN/config/models/cohere-nano/) *（可选，多语言）* | 450M | 无（GPU 可选），4 核 CPU | RTX 3060 或更佳 | M1 或更新，8 GB 内存（使用 CPU） | 2-5× |
+| [**Parakeet Lite**](/zh-CN/config/models/parakeet-lite/) | 120M | 无（GPU 可选） | 任何现代 GPU，内置显卡亦可 | 任何 Apple 芯片的 Mac | 2-5× |
+| [**T5-Mini Grammar**](/zh-CN/config/models/t5-mini-grammar/) *（后处理）* | Mini | - | 任何 GPU | 任何 Apple 芯片的 Mac | - |
 
 ### 语言涵盖范围
 
 - **Parakeet-TDT 0.6B v3**：25 种欧洲语言，自动检测
-- **Qwen3-ASR 0.6B**：**52 种语言**，包括中文（普通话、粤语及 20 多种方言）、
+- **Qwen3-ASR 0.6B**：**30 种语言和 22 种中文方言**，包括普通话、粤语、
   日语、韩语、阿拉伯语、印地语、泰语、越南语及主要欧洲语言 - 并支持同一句话中
   的中英夹杂（code-switching）
+- **Cohere Transcribe 2 Nano**：14 种语言：英语、法语、德语、意大利语、西班牙语、
+  葡萄牙语、希腊语、荷兰语、波兰语、中文（普通话）、日语、韩语、越南语和阿拉伯语
 - **Parakeet Lite**：仅英语
 
 :::tip
-**说中文、日语、韩语或其他非欧洲语言？** 请选择 **Qwen3-ASR 0.6B** - 它是目前
-唯一涵盖东方语言的模型。在非英语系统且 GPU 足够时，Echophrase 会自动推荐此模型，
-并提供可选的简繁转换输出切换（设置 → 语音模型 → 中文字体）。
+**说中文、日语、韩语或其他非欧洲语言？** 请选择 **Qwen3-ASR 0.6B**（30 种语言）
+或 **Cohere Transcribe 2 Nano**（14 种语言）。Echophrase 会推荐支持您的
+[口说语言](/zh-CN/config/settings/#语言)、并且您的硬件跑得动的最快模型；
+没有选择口说语言时，则以系统语言为准：Parakeet 支持的欧洲语言推荐 Parakeet；
+在 Windows 和 macOS 上，中文、日语、韩语、阿拉伯语或越南语推荐 Nano；其他情况
+（包括粤语，以及 Linux）推荐 Qwen3-ASR。多语言模型需要 4 GB 以上的 GPU
+才会被推荐。两者都可以选择中文输出使用简体还是繁体
+（设置 → 语音模型 → 中文字体）。
+含有日语假名的文字不会转换；口说语言包含日语但不包含中文时，则完全不转换。
 :::
+
+## Cohere Transcribe 2 Nano
+
+可选的多语言模型，默认仍然是 Parakeet。它有一部分始终在 CPU 上运行，因此需要 4 核以上；即使 GPU 很好，CPU 较弱时也会变慢。
+要求、干净模式、语言建议等详见 [Cohere Transcribe 2 Nano](/zh-CN/config/models/cohere-nano/)。
 
 ### 模型格式
 
@@ -40,14 +56,16 @@ Echophrase 内置一个经过筛选的模型登录表。下方数据直接对应
 - **仅 CPU**：Parakeet Lite
 - **现代 GPU（DirectX 12）**：Parakeet-TDT 0.6B v3 提供最佳质量；若希望降低内存
   使用，亦可选择 Lite
-- **非英语或多语言听写**：Qwen3-ASR 0.6B（4 GB 以上 GPU）
+- **非英语或多语言听写**：Qwen3-ASR 0.6B（4 GB 以上 GPU）；如果您用的语言在支持
+  范围内，也可以选 Cohere Transcribe 2 Nano
 - **较旧 / 内置 GPU**：Parakeet Lite
 
 ## 更换模型
 
 1. 打开 Echophrase 设置
 2. 前往**语音模型**
-3. 点击**更换**并选择模型
+3. 点击**变更**并选择模型。**语言**筛选会先带入您的口说语言；缺少其中某种语言
+   或需要更强 GPU 的模型会折叠在一行说明下面
 4. 等待下载完成（约 1-2 分钟）
 
 :::note

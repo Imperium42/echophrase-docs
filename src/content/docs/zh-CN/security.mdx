@@ -92,12 +92,12 @@ MCP 服务器（`echophrase-cli mcp`）仅公开五个工具，通过 `#[tool_ro
 
 已核实的能力边界：
 
-- **无法任意读取文件。** `transcribe` 接受一个 `wav_path` 字符串，但 HTTP
+- **无法任意读取文件。** `transcribe` 接受一个文件路径（`path`，或旧版的 `wav_path`），但 HTTP
   处理常式在碰触转录流程前会先验证：必须能通过 `canonicalize()` 解析
   （这也会消除任何符号链接的花招）、必须存在、必须是文件、且扩展名
-  必须是 `.wav`，否则请求会在任何文件内容被模型读取前，直接被拒绝为
+  必须是支持的音频或视频格式，否则请求会在任何文件内容被模型读取前，直接被拒绝为
   `400 Bad Request`（`src-tauri/src/ipc/server.rs`，
-  `validate_wav_path`）。回应内容仅有转录文字，绝不包含文件内容、
+  `validate_audio_path`）。回应内容仅有转录文字，绝不包含文件内容、
   目录列表，或任何其他文件系统信息。
 - **无法运行代码或调用 shell。** HTTP 路由器（`src-tauri/src/ipc/server.rs`）
   与工具路由器（`cli/src/commands/mcp.rs`）都没有任何程序路径会启动子进程、
@@ -109,9 +109,9 @@ MCP 服务器（`echophrase-cli mcp`）仅公开五个工具，通过 `#[tool_ro
   与桌面应用程序或其 IPC 服务器是否正在运行无关。只有 `transcribe`
   会与桌面应用程序沟通，且是通过上述持有者权杖保护的本机连接进行。
 - **`transcribe` 的请求内容是文件路径，而非音频本身。** CLI 读取权杖后，
-  会将 `{"wav_path": "<本機路徑>"}` 以 POST 送至
+  会将 `{"path": "<本机路径>", "wav_path": "<本机路径>"}` 以 POST 送至
   `http://127.0.0.1:1424/v1/transcribe`（`cli/src/ops.rs`）。
-  桌面进程会自行从磁盘读取 WAV 字节；音频内容在整个往返过程中都
+  桌面进程会自行从磁盘读取该文件；音频内容在整个往返过程中都
   不会经由 socket 串行化传输，来回只有一个路径字符串与一段转录文字。
 
 ## 音频与转录结果会流向哪里
@@ -119,7 +119,7 @@ MCP 服务器（`echophrase-cli mcp`）仅公开五个工具，通过 `#[tool_ro
 转录作业在已经运行中的桌面应用程序进程内进行，使用它已加载的后端
 （ONNX Runtime）在本机 GPU/CPU 上推理 - 与桌面界面本身的
 听写功能使用完全相同的程序路径。转录后端的任何实作中都没有 HTTP 用户端
-（`src-tauri/src/transcription/{mod,backend,onnx_backend}.rs` 与 `qwen3_asr/`
+（`src-tauri/src/transcription/{mod,backend,onnx_backend}.rs`、`qwen3_asr/` 和 `cohere_transcribe/`
 除了文档注解中的网址外，不含任何网络调用），因此在这个流程中，音频、
 路径或最终文字都不会发送到任何 Echophrase 服务器。这里涉及的唯一网络
 流量,就是同一台机器上 CLI/MCP 进程与桌面应用程序之间的 loopback HTTP

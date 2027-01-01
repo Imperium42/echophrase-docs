@@ -1,0 +1,30 @@
+---
+title: "0009: Tauri and Rust instead of Electron"
+description: Why the desktop app is a Tauri app with a Rust backend
+---
+
+**Status:** Accepted
+**Date:** By 2025-12-21 (the first changelog entry already lists Tauri 2.0); the exact date is not recorded
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Echophrase sits in the tray all day and has to be ready the moment a hotkey is pressed, so its idle footprint matters. It also needs native code for audio capture, GPU inference, global hotkeys and pasting into other apps.
+
+The original discussion was not written down. The reasons below are the ones the project has published since, in `BENCHMARKS.md` and on the [Benchmarks](/benchmarks/) page.
+
+## Decision
+
+Build the app on Tauri 2 with a Rust backend and a Svelte frontend that runs in the system's own webview.
+
+## Consequences
+
+- The app stays small: the extracted Windows app measured 34.2 MB in July 2026, against roughly 150-200 MB for the Electron runtime before any app code.
+- With Parakeet loaded and idle it uses about 500 MB of RAM in total, of which 105-125 MB is the webview (Echophrase 1.4.1, RTX 5080, Windows, January 2027).
+- Capture, inference and OS integration live in one Rust process, with no separate native helper.
+- The webview differs per platform (WebView2, WKWebView, WebKitGTK), so interface bugs can be platform-specific. Several entries in `KNOWN_ISSUES.md` are Tauri or `tao` workarounds.
+- Contributors need a Rust toolchain.
+
+## Alternatives considered
+
+- **Electron.** Not chosen: every install carries its own Chromium and Node.

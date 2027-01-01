@@ -10,29 +10,48 @@ pick from in Settings.
 
 ## Available Models
 
-| Model | Parameters | Min VRAM | Recommended GPU | Realtime speed |
-|-------|------------|----------|-----------------|----------------|
-| **Parakeet-TDT 0.6B v3** *(default)* | 0.6B | 6 GB | RTX 3080 or better | 12× |
-| **Qwen3-ASR 0.6B** *(international)* | 0.6B | 4 GB | RTX 3060 or better | 2-6× |
-| **Parakeet Lite** | 120M | None (GPU optional) | Any modern GPU, even integrated | 2-5× |
-| **T5-Mini Grammar** *(post-process)* | Mini | - | Any GPU | - |
+Each model has its own page with languages, requirements, strengths and weaknesses: pick one in the table.
+
+| Model | Parameters | Min VRAM | Recommended GPU | Mac | Realtime speed |
+|-------|------------|----------|-----------------|-----|----------------|
+| [**Parakeet-TDT 0.6B v3**](/config/models/parakeet/) *(default)* | 0.6B | 6 GB | RTX 3060 or better | M1 or newer, 8 GB memory | 12× |
+| [**Qwen3-ASR 0.6B**](/config/models/qwen3-asr/) *(international)* | 0.6B | 4 GB | RTX 3060 or better | M1 or newer, 16 GB memory | 2-6× |
+| [**Cohere Transcribe 2 Nano**](/config/models/cohere-nano/) *(optional, multilingual)* | 450M | None (GPU optional), 4-core CPU | RTX 3060 or better | M1 or newer, 8 GB memory (runs on the CPU) | 2-5× |
+| [**Parakeet Lite**](/config/models/parakeet-lite/) | 120M | None (GPU optional) | Any modern GPU, even integrated | Any Apple Silicon Mac | 2-5× |
+| [**T5-Mini Grammar**](/config/models/t5-mini-grammar/) *(post-process)* | Mini | - | Any GPU | Any Apple Silicon Mac | - |
 
 ### Language coverage
 
 - **Parakeet-TDT 0.6B v3**: 25 European languages with automatic detection
-- **Qwen3-ASR 0.6B**: **52 languages** including Chinese (Mandarin, Cantonese,
-  and 20+ dialects), Japanese, Korean, Arabic, Hindi, Thai, Vietnamese, and
+- **Qwen3-ASR 0.6B**: **30 languages and 22 Chinese dialects**, including Mandarin
+  and Cantonese, Japanese, Korean, Arabic, Hindi, Thai, Vietnamese, and
   the major European languages, with strong mixed English/Chinese
   code-switching in a single sentence
+- **Cohere Transcribe 2 Nano**: 14 languages: English, French, German,
+  Italian, Spanish, Portuguese, Greek, Dutch, Polish, Chinese (Mandarin),
+  Japanese, Korean, Vietnamese and Arabic
 - **Parakeet Lite**: English only
 
 :::tip
 **Speak Chinese, Japanese, Korean, or another non-European language?** Pick
-**Qwen3-ASR 0.6B**: it's the only model in the registry that covers Eastern
-languages. Echophrase auto-recommends it on non-English systems with a capable
-GPU, and pairs it with an optional Simplified ↔ Traditional Chinese output
-toggle (Settings → Voice Model → Chinese script).
+**Qwen3-ASR 0.6B** (30 languages) or **Cohere Transcribe 2 Nano** (14
+languages). Echophrase recommends the fastest model that knows your
+[Spoken Languages](/config/settings/#language) and runs on your hardware, or
+your system language when you have not chosen any: Parakeet for the European
+languages it covers, Nano on Windows and macOS for Chinese, Japanese, Korean,
+Arabic or Vietnamese, and Qwen3-ASR otherwise (including Cantonese, and on
+Linux). The multilingual models need a 4 GB+ GPU to be recommended. Both offer
+a Simplified ↔ Traditional Chinese output toggle
+(Settings → Voice Model → Chinese script).
+The toggle skips text that contains Japanese kana, and does nothing when Japanese
+is one of your Spoken Languages and Chinese is not.
 :::
+
+## Cohere Transcribe 2 Nano
+
+An optional multilingual model. Parakeet stays the default. Part of it always runs on your CPU, so it needs
+4 cores or more and is slower on a weak CPU, even with a good GPU. Requirements, clean mode, language tips and
+everything else: [Cohere Transcribe 2 Nano](/config/models/cohere-nano/).
 
 ### Model formats
 
@@ -44,14 +63,17 @@ All models are **ONNX**. Importing your own model is not supported
 - **CPU only**: Parakeet Lite
 - **Modern GPU (DirectX 12)**: Parakeet-TDT 0.6B v3 for best quality, or Lite
   if you want lower memory use
-- **Non-English or multilingual dictation**: Qwen3-ASR 0.6B (4 GB+ GPU)
+- **Non-English or multilingual dictation**: Qwen3-ASR 0.6B (4 GB+ GPU), or
+  Cohere Transcribe 2 Nano if it covers your languages
 - **Older / integrated GPU**: Parakeet Lite
 
 ## Changing Models
 
 1. Open Echophrase settings
 2. Navigate to **Voice Model**
-3. Click **Change** and pick a model
+3. Click **Change** and pick a model. The **Languages** filter starts with your
+   Spoken Languages; models that lack one of them, or need a stronger GPU, are
+   folded away under a line that says why
 4. Wait for the download to complete (~1-2 minutes)
 
 :::note

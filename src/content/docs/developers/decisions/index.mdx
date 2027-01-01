@@ -26,7 +26,8 @@ If you are not sure, open an issue first. Larger changes should be discussed the
 
 - One file per decision: `developers/decisions/NNNN-short-title.mdx`.
 - Four-digit numbers, in order, starting at `0001`. Take the next free number. Never reuse or renumber one, even if the ADR is rejected or superseded.
-- Add the page to the "Decisions" group in `docs.json`.
+- Add the page to the "Decisions" group in `astro.config.mjs` and to the index below.
+- Writing down an older decision? Add a `Recorded` line with today's date and "(backdated)", and put the date of the decision itself in `Date`. If that date is unknown, say so, or give the earliest date the sources prove.
 - Keep each ADR short: a page or less. Link to the code and to issues instead of copying them.
 - Only record reasons the sources support. If a reason is unknown, say less rather than guess.
 
@@ -52,6 +53,7 @@ description: One sentence saying what was decided
 
 **Status:** Proposed | Accepted | Rejected | Deprecated | Superseded by NNNN
 **Date:** YYYY-MM-DD (if known)
+**Recorded:** YYYY-MM-DD (backdated) - only for a decision written down later
 
 ## Context
 
@@ -64,6 +66,10 @@ What we chose, in one or two plain sentences.
 ## Consequences
 
 What becomes easier, what becomes harder, what to watch for, and what would let us revisit this.
+
+## Alternatives considered
+
+What else was on the table, and why it was not chosen.
 ````
 
 ## Index
@@ -78,6 +84,21 @@ What becomes easier, what becomes harder, what to watch for, and what would let 
 | [0006](/developers/decisions/0006-open-source/) | Open source, local only | Accepted |
 | [0007](/developers/decisions/0007-cli-binary-name/) | Name the CLI binary echophrase-cli | Accepted |
 | [0008](/developers/decisions/0008-tauri-2-13-rust-1-94/) | Tauri 2.13 and a Rust 1.94 minimum | Accepted |
+| [0009](/developers/decisions/0009-tauri-not-electron/) | Tauri and Rust instead of Electron | Accepted |
+| [0010](/developers/decisions/0010-parakeet-default-whisper-off/) | Parakeet by default, Whisper switched off | Accepted |
+| [0011](/developers/decisions/0011-qwen3-asr-multilingual/) | Qwen3-ASR as the multilingual option | Accepted |
+| [0012](/developers/decisions/0012-chunk-long-audio/) | Split long audio into chunks and cap recordings at 3 minutes | Accepted |
+| [0013](/developers/decisions/0013-idle-unload-opt-in/) | Unloading an idle model is opt-in | Accepted |
+| [0014](/developers/decisions/0014-linux-build-from-source/) | Linux is built from source and runs on the CPU | Accepted |
+| [0015](/developers/decisions/0015-restore-clipboard-opt-in/) | Restoring the clipboard after a paste is opt-in | Accepted |
+| [0016](/developers/decisions/0016-no-mac-app-store/) | No Mac App Store version | Accepted |
+| [0017](/developers/decisions/0017-no-streaming-transcription/) | Transcribe after recording, not while speaking | Accepted |
+| [0018](/developers/decisions/0018-directml-fixed-shape/) | One fixed input shape on DirectML, with a parakeet-rs fork | Accepted |
+| [0019](/developers/decisions/0019-no-beta-tags/) | Every release is a plain version, no beta tags | Accepted |
+| [0020](/developers/decisions/0020-linux-open-mic-default/) | Open Mic is the default on Linux | Accepted |
+| [0021](/developers/decisions/0021-cohere-nano-cpu-decoder/) | Cohere Transcribe 2 Nano, with its decoder on the CPU | Accepted |
+| [0022](/developers/decisions/0022-model-crash-guard/) | Do not reload a model that closed the app | Accepted |
+| [0023](/developers/decisions/0023-one-spoken-languages-list/) | One Spoken Languages list for all models | Accepted |
 | [0024](/developers/decisions/0024-macos-hardened-runtime-signed-only/) | Hardened Runtime only on signed macOS builds | Accepted |
 | [0025](/developers/decisions/0025-no-download-without-consent/) | Nothing downloads without the user's explicit OK | Accepted |
 | [0026](/developers/decisions/0026-core-ml-macos-14/) | Core ML inference on Apple Silicon, macOS 14 minimum | Accepted |

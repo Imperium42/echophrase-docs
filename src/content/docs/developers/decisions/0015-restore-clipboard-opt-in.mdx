@@ -1,0 +1,38 @@
+---
+title: "0015: Restoring the clipboard after a paste is opt-in"
+description: Why the transcript stays on the clipboard after Paste at cursor unless the user changes it
+---
+
+**Status:** Accepted
+**Date:** 2026-11-22, reviewed and kept 2027-01-01
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Paste at cursor works by putting the transcript on the clipboard and sending the paste keystroke, so whatever was on the clipboard before is replaced.
+
+On 2026-11-22 the app first restored the old clipboard whenever Copy to clipboard was off. Later that day this became an explicit setting, off by default. The question came up again on 2027-01-01: should it be on by default, at least on Windows?
+
+Putting the old content back means reading the clipboard first, and that content came from outside Echophrase:
+
+- **Privacy.** It can be anything the user copied elsewhere, a password included. Some people will not like a dictation app reading it, even for a moment. This weighs less since v1.0.0: the app is open source, has no server and no telemetry, and the text never leaves the machine ([0006](/developers/decisions/0006-open-source/)). It is still the user's call.
+- **OS permissions.** Reading the clipboard can trigger a privacy prompt on macOS. A prompt nobody expects, for a feature nobody asked for, costs trust.
+
+## Decision
+
+Keep **Restore Clipboard After Pasting** (Settings > Output) off by default on every platform. By default the app does not read the clipboard to paste, and the transcript stays on it.
+
+## Consequences
+
+- Pasting needs no permission to read the clipboard, and the app reads what other apps put there only after the user opts in.
+- If a paste lands in the wrong window, or nowhere, the transcript is still one paste away.
+- The user's earlier clipboard content is lost by default. The Output settings say so and point to the setting.
+- With the setting on:
+  - Only text can be put back. If the clipboard held an image or files, they are lost and the transcript stays there instead.
+  - If the paste itself fails, the transcript stays on the clipboard.
+  - It has no effect while Copy to clipboard is on, or on WSL.
+
+## Alternatives considered
+
+- **On by default everywhere.** Rejected for the privacy and permission reasons above. It would also remove the fallback for a misplaced paste.
+- **On by default on Windows only.** Rejected: there is no prompt there, but the privacy concern is the same. It would also change what existing users are used to and make the two platforms behave differently.

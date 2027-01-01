@@ -103,13 +103,13 @@ agent can call that maps to it.
 
 Verified boundaries of that surface:
 
-- **No arbitrary file read.** `transcribe` accepts a `wav_path` string, but
+- **No arbitrary file read.** `transcribe` accepts a file path (`path`, or the older `wav_path`), but
   the HTTP handler validates it before touching the transcription pipeline:
   it must resolve via `canonicalize()` (which also collapses any symlink
-  tricks), must exist, must be a file, and must have a `.wav` extension - or
+  tricks), must exist, must be a file, and must have a supported audio or video extension - or
   the request is rejected with `400 Bad Request` before any file content is
   read by the model (`src-tauri/src/ipc/server.rs`,
-  `validate_wav_path`). The response contains only the transcript text, never
+  `validate_audio_path`). The response contains only the transcript text, never
   file contents, directory listings, or anything else about the filesystem.
 - **No code execution and no shell-out.** Neither the HTTP router
   (`src-tauri/src/ipc/server.rs`) nor the tool router (`cli/src/commands/mcp.rs`)
@@ -124,9 +124,9 @@ Verified boundaries of that surface:
   at all, and it does so over the bearer-token-gated localhost connection
   described above.
 - **`transcribe`'s request body is a file path, not audio.** The CLI reads
-  the bearer token, then POSTs `{"wav_path": "<local path>"}` to
+  the bearer token, then POSTs `{"path": "<local path>", "wav_path": "<local path>"}` to
   `http://127.0.0.1:1424/v1/transcribe` (`cli/src/ops.rs`). The
-  desktop process reads the WAV bytes off disk itself; audio content never
+  desktop process reads the file off disk itself; audio content never
   serializes across the socket in either direction, only a path string in
   and a transcript string out.
 
@@ -136,7 +136,7 @@ Transcription runs inside the already-running desktop app process, using
 whichever backend it already loaded (ONNX Runtime) for local
 GPU/CPU inference - the same code path the desktop UI's own dictation feature
 uses. There is no HTTP client in any of the transcription backend
-implementations (`src-tauri/src/transcription/{mod,backend,onnx_backend}.rs` and `qwen3_asr/`
+implementations (`src-tauri/src/transcription/{mod,backend,onnx_backend}.rs`, `qwen3_asr/` and `cohere_transcribe/`
 contain no networking calls beyond doc-comment URLs), so nothing about the
 audio, its path, or the resulting text is sent to any Echophrase server as
 part of this flow. The only network traffic involved is the loopback HTTP

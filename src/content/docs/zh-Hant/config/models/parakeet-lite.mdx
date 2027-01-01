@@ -1,0 +1,44 @@
+---
+title: Parakeet Lite 120M
+description: '最小的語音模型：僅英語，任何 PC 或 Mac 都能執行'
+---
+
+最小的語音模型，適合沒有強力 GPU 的電腦。
+
+## 概覽
+
+| | |
+|---|---|
+| **語言** | 僅英語 |
+| **下載大小** | 約 0.5 GB |
+| **最低需求** | 任何受支援的 PC 或 Mac，不需要 GPU |
+| **建議配備** | 任何現代 GPU，內建顯示亦可 |
+| **實測速度** | 尚未測量 |
+| **實測記憶體用量** | 尚未測量 |
+| **來源** | [NVIDIA](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1) |
+
+## 適合的情況
+
+- 您在較舊的電腦或沒有獨立 GPU 的筆電上用英語聽寫。
+- 磁碟空間或記憶體有限。
+
+## 優點
+
+- 幾乎任何硬體都能執行。
+- 下載檔案小。
+
+## 缺點
+
+- **沒有標點符號，也不分大小寫。** 這是 NVIDIA 的設計。
+- 僅支援英語。
+- 模型比其他的小很多，錯誤可能較多。
+
+## 使用須知
+
+- [T5-Mini Grammar](/zh-Hant/config/models/t5-mini-grammar/) 可以事後修正文字；我們尚未測量它補回標點的效果。
+- 如果您的 CPU 有 4 個以上核心，[Nano](/zh-Hant/config/models/cohere-nano/) 不用 GPU 也能執行，而且會加標點。
+
+## 延伸閱讀
+
+- [所有模型](/zh-Hant/config/models/)
+- [基準測試](/zh-Hant/benchmarks/)

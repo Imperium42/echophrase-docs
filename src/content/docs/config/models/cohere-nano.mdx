@@ -1,0 +1,54 @@
+---
+title: Cohere Transcribe 2 Nano
+description: 'Fast multilingual model: 14 languages, leaves out "um" by itself, leans on your CPU'
+---
+
+A good middle ground: far faster than Qwen3-ASR, and it knows languages Parakeet does not.
+
+## At a glance
+
+| | |
+|---|---|
+| **Languages** | 14: Arabic, Chinese (Mandarin), Dutch, English, French, German, Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Vietnamese |
+| **Download** | About 1.3 GB on Windows, 0.5 GB on macOS |
+| **Minimum** | CPU with 4 cores. No GPU needed |
+| **Recommended** | Modern CPU, plus an RTX 3060 or equivalent on Windows. Any Apple Silicon Mac |
+| **Speed in our test** | 144 ms for a 4.4 s clip, 703 ms for 28.5 s. Without a GPU: 308 ms and 1.2 s |
+| **Memory in our test** | 1.25 GB GPU memory and up to 0.75 GB RAM, or 1.2 GB RAM without a GPU |
+| **License** | Apache-2.0 |
+| **Source** | [Cohere](https://cohere.com/blog/transcribe-2) |
+
+Measured on one PC (RTX 5080, i7-12700KF), model time only. Your times will differ.
+
+## Use it when
+
+- You dictate in Chinese (Mandarin), Japanese, Korean, Arabic, Vietnamese or Greek.
+- You want "um", "uh" and repeated words left out.
+- You have no strong GPU, but a decent CPU.
+
+## Strengths
+
+- About 6 to 10 times faster than Qwen3-ASR in our test.
+- Needs the least GPU memory of the multilingual models.
+- Clean mode: with **Remove Filler Words** on (the default), the model itself leaves out fillers and repeats.
+- You can tell it which language you speak, or let it detect.
+
+## Weaknesses
+
+- **Your CPU matters, even with a good GPU** (see below).
+- Slower than Parakeet for the languages both know.
+- Weak at switching language inside one sentence: 14.9% errors in Cohere's own test.
+- No Cantonese.
+
+## Good to know
+
+- The model has two parts. The first can use your GPU on Windows. The second writes the text piece by piece and **always runs on the CPU**, where it is faster. Limited to 4 slow cores it took 209 ms for a 4.4 s clip instead of 122 ms, and on 2 slow cores 698 ms. [Why it works this way](/developers/decisions/0021-cohere-nano-cpu-decoder/).
+- Even on a weak CPU it stayed faster than Qwen3-ASR, which slows down too.
+- On macOS all of it runs on the CPU for now. We have not measured it there.
+- Language detection is less reliable under about 4 seconds. For short phrases, pick one language in Settings → Language → Spoken Languages.
+- Clean mode has only been checked in English. With it off, the model keeps most fillers but can still skip some. See [Recording settings](/config/settings/#recording).
+
+## See also
+
+- [All models](/config/models/)
+- [Benchmarks](/benchmarks/)

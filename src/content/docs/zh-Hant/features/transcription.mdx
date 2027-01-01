@@ -4,7 +4,7 @@ description: 核心轉錄功能與特性
 ---
 
 
-Echophrase 採模型無關架構：轉錄後端可自由替換，預設搭載 NVIDIA Parakeet-TDT 0.6B v3 以提供快速準確的語音轉文字。同時內建 Qwen3-ASR 0.6B 與 Parakeet Lite 120M。
+Echophrase 採模型無關架構：轉錄後端可自由替換，預設搭載 NVIDIA Parakeet-TDT 0.6B v3 以提供快速準確的語音轉文字。模型清單中另有 Qwen3-ASR 0.6B、Cohere Transcribe 2 Nano 與 Parakeet Lite 120M。
 
 ## 運作方式
 
@@ -14,16 +14,31 @@ Echophrase 從您的麥克風擷取音訊，使用目前啟用的轉錄模型在
 
 語言涵蓋範圍取決於目前啟用的模型：
 
-- **Qwen3-ASR 0.6B** *（國際多語言）* — **52 種語言**，包括中文（普通話、粵語及
+- **Qwen3-ASR 0.6B** *（國際多語言）*：**30 種語言**，包括中文（普通話、粵語及
   20 多種方言）、日語、韓語、阿拉伯語、印地語、泰語、越南語、俄語及主要歐洲語言。
   同時支援同一句話中的中英夾雜，並可將中文輸出在簡體與繁體之間轉換。
-- **Parakeet-TDT 0.6B v3** *（預設）* — 25 種歐洲語言，自動偵測。
-- **Parakeet Lite 120M** — 僅支援英語。
+- **Cohere Transcribe 2 Nano** *（選用）*：14 種語言：英語、法語、德語、義大利語、
+  西班牙語、葡萄牙語、希臘語、荷蘭語、波蘭語、中文（普通話）、日語、韓語、越南語
+  與阿拉伯語。
+- **Parakeet-TDT 0.6B v3** *（預設）*：25 種歐洲語言，自動偵測。
+- **Parakeet Lite 120M**：僅支援英語。
 
 :::tip
 要用中文、日語、韓語或其他東方語言聽寫？請在設定 → 語音模型中切換至
-**Qwen3-ASR 0.6B** — Parakeet 系列不支援這些語言。
+**Qwen3-ASR 0.6B** 或 **Cohere Transcribe 2 Nano**。Parakeet 系列不支援這些語言。
 :::
+
+## 使用 Cohere Transcribe 2 Nano
+
+模型本身的介紹請見 [Cohere 的發表文章](https://cohere.com/blog/transcribe-2)。在 Echophrase 中：
+
+- **短錄音請指定語言。** 錄音短於約 4 秒時，自動偵測比較不可靠。
+- **超過 35 秒的長錄音**會在較安靜的地方分段處理，再把結果接起來。沒有聲音的段落會略過。
+- 開啟**移除填充詞**時，模型本身就會省略贅詞。檔案轉錄、[CLI](/zh-Hant/cli/) 與
+  [MCP 伺服器](/zh-Hant/mcp-server/)也一樣。
+
+它比 Parakeet 慢。下載大小與 GPU 使用方式請見
+[模型選擇](/zh-Hant/config/models/#cohere-transcribe-2-nano)。
 
 ## 準確度
 

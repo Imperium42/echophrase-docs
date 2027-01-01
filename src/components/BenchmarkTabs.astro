@@ -1,0 +1,56 @@
+---
+/**
+ * Platform tabs for the benchmarks page. Starlight's <Tabs> has no disabled
+ * state, and every number so far is from Windows, so the Mac tab is static and
+ * disabled. Switch to real <Tabs> once Mac numbers exist.
+ */
+interface Props {
+	label: string;
+	comingSoon: string;
+}
+const { label, comingSoon } = Astro.props;
+---
+
+<div class="benchmark-tabs not-content" role="tablist" aria-label={label}>
+	<button type="button" role="tab" aria-selected="true">
+		<strong>Windows</strong> RTX 5080
+	</button>
+	<button type="button" role="tab" aria-selected="false" disabled>
+		<strong>Mac</strong> M5 Pro <span class="soon">{comingSoon}</span>
+	</button>
+</div>
+
+<style>
+	.benchmark-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.5rem;
+		margin-block: 1.5rem;
+		border-bottom: 2px solid var(--sl-color-gray-5);
+	}
+	button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 1rem;
+		margin-bottom: -2px;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: none;
+		font: inherit;
+		color: var(--sl-color-gray-3);
+	}
+	button[aria-selected='true'] {
+		border-bottom-color: var(--sl-color-text-accent);
+		color: var(--sl-color-white);
+	}
+	button:disabled {
+		cursor: not-allowed;
+	}
+	.soon {
+		padding: 0.1rem 0.5rem;
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+		font-size: var(--sl-text-xs);
+	}
+</style>
