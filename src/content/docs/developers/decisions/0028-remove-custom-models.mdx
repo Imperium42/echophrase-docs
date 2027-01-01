@@ -1,0 +1,33 @@
+---
+title: "0028: Remove custom ONNX models"
+description: The alpha feature that imported a user's own ONNX speech model is removed
+---
+
+**Status:** Accepted
+**Date:** 2027-01-01
+
+## Context
+
+Since its alpha, Settings > Custom ONNX Models let a user import one `.onnx` file, from disk or from a Hugging Face repo, and dictate with it. It did not work out.
+
+The reason is structural. A single imported file could only work if it took a raw 16 kHz waveform and returned text or CTC tokens. The speech models people want (Parakeet, Qwen3-ASR, Cohere Transcribe) are made of several files, take a mel spectrogram and need their own decoding loop. Each of them runs in Echophrase because it has its own engine, which no import screen can supply.
+
+It also cost upkeep: its own import window, downloads without a checksum pin, a second kind of model in settings, loading, crash protection and the download dialog, and about 80 texts in three languages.
+
+## Decision
+
+Remove the feature: the import window, its settings section, the backend commands and the generic ONNX path that only it used. New models are added to the app one by one, each with an engine, pinned checksums and measurements.
+
+## Consequences
+
+- **Anyone using a custom model is moved to the default model** (Parakeet TDT v3) the first time they start the new version. If it is not downloaded, the app asks them to set up a model as on a new install.
+- **Imported files are left on disk**, because they belong to the user and can be several GB. The changelog says where they are: `%LOCALAPPDATA%\echophrase\custom-models` on Windows, `~/Library/Caches/echophrase/custom-models` on macOS, `~/.cache/echophrase/custom-models` on Linux.
+- The settings `custom_model_name`, `custom_model_url`, `custom_model_path` and `custom_model_format` are ignored when read and gone after the next save. Going back to an older version means importing the model again.
+- `model: custom` is no longer a valid model id in `settings.yaml`.
+- Every model file the app downloads is now one we chose. Its binary files are checked against a pinned SHA256.
+
+## Alternatives considered
+
+- **Keep it as alpha.** Rejected: it kept promising something most models cannot do.
+- **Support multi-file models by detecting known layouts.** Rejected for now: each layout still needs its own engine, so adding the model to the app is the same work with a better result.
+- **Delete imported files during the update.** Rejected: deleting several GB of a user's own files without asking is not ours to decide.

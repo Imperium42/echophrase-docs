@@ -48,10 +48,6 @@ View and change the active transcription model. Shows your detected GPU and the 
 Every model is available to everyone. See [Model Selection](/config/models/) for what each one is good at.
 :::
 
-## Custom Model
-
-Bring your own ONNX transcription model - import a local `.onnx` file or pull one straight from a HuggingFace repo URL. Echophrase validates the model before switching to it. See [Custom Models](/features/custom-models/) for supported formats and where to find models.
-
 ## Transform Model
 
 Enable an optional post-processing step that applies grammar and punctuation correction to transcriptions. Uses the lightweight **T5-Mini Grammar** model (~60 MB), downloaded on demand and run entirely on-device. You can write custom transformation rules or use the default grammar correction.

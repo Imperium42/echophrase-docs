@@ -1,0 +1,82 @@
+---
+title: Accelerated variants (GPU on Mac)
+description: How a model gets a GPU copy in the platform's own format, how it is offered and loaded, and the steps to add one for another model
+---
+
+An accelerated variant is a second copy of a model in the platform's own format, run on the GPU or Neural Engine where the model's normal (ONNX) path runs on the CPU. There are two, both on Apple Core ML: Parakeet TDT 0.6B v3 and Cohere Transcribe 2 Nano. The why is in [ADR 0026](/developers/decisions/0026-core-ml-macos-14/); this page is the how.
+
+## Why ONNX Runtime's CoreML provider is not used
+
+On Apple Silicon the Parakeet and Cohere loaders get no GPU provider, so they run on the CPU. Qwen3-ASR does go through ONNX Runtime's CoreML execution provider, and it measured slower on it than forced to the CPU (30 s clip on an M5 Pro: 4430 ms on Auto, 2550 ms on CPU). A model converted to Core ML and called directly is the route that pays off: 453 ms on the CPU against 176 ms for the same clip.
+
+## The pieces
+
+| Piece | Where | Job |
+|---|---|---|
+| Variant layer | `src-tauri/src/transcription/accelerated.rs` | Loads and caches a variant, falls back to the normal path when it fails |
+| Core ML runtime | `src-tauri/src/transcription/coreml/runtime.rs` | Models and arrays through `objc2-core-ml`, shared by the engines |
+| Parakeet engine | `src-tauri/src/transcription/coreml_parakeet/` | Parakeet TDT v3 |
+| Nano engine | `src-tauri/src/transcription/coreml_cohere/` | Cohere Transcribe 2 Nano |
+| Files as a Model Update | `src-tauri/src/models/updates.rs` | Which files, from which pinned repo, and where they are offered |
+| Checksums | `src-tauri/src/model_download/manifest.rs` | SHA256 pin for every file |
+| Label | `execution_provider.rs::runs_on` | The badge says GPU only when the loader really uses it |
+
+## Rules
+
+1. **Nothing downloads without a yes.** A variant's files are a Model Update with a `source` (another repo, pinned to a full commit). They are never in the model's own `model_files`, so a normal download never fetches them. See [ADR 0025](/developers/decisions/0025-no-download-without-consent/).
+2. **One rule decides where it applies.** The update's `used_on` function (for Core ML: `coreml_variant_runs_on`) is asked by the offer, the loader and the label. The loader asks on every call, so choosing the CPU in Settings takes effect at once. Never add a second check somewhere else.
+3. **A failing variant never fails a dictation.** `accelerated::transcribe` and `accelerated::preload` return `None` when there is no variant or it just failed, and the caller runs its own path. A failure turns the variant off until the model is reloaded. The exception is when the user has deleted the model's own files: there is nothing to fall back to, so that dictation fails and the variant is tried again on the next one.
+4. **The normal model is not loaded while the variant works.** Preload returns as soon as the variant is up, so the ONNX model (about 2.7 GB for Parakeet v3) stays out of memory.
+5. **The old copy is the user's to delete.** While a variant is loaded, Settings > Optimization offers to delete the model's own files. `is_downloaded` then answers through the variant.
+
+## How a dictation flows
+
+1. `preload_onnx_model` asks `accelerated::preload(model_id)` before it loads anything.
+2. `transcribe_parakeet_v3` asks `accelerated::transcribe(model_id, samples)` first and returns its text.
+3. `cohere_transcribe` does the same in its own preload and transcribe.
+4. `clear_onnx_cache` calls `accelerated::unload()`, which also forgets an earlier failure.
+
+## The Core ML engine for Parakeet TDT v3
+
+- Four compiled models from `FluidInference/parakeet-tdt-0.6b-v3-coreml`: preprocessor (CPU), encoder (GPU), decoder and joint (CPU and Neural Engine).
+- The model takes a fixed 15 s window. Longer audio is cut into overlapping windows (239,360 samples, 32,000 overlap) and the token sequences are merged at the seams, so memory stays flat with length.
+- The decode loop and the merge are ported from [FluidAudio](https://github.com/FluidInference/FluidAudio) (Apache-2.0).
+- The model files need macOS 14. The app still launches on macOS 13.3 and simply never offers the update there.
+- The `unsafe` Core ML calls are in `coreml/runtime.rs`. The engine is `Send` but not `Sync`; the variant cache's mutex serialises calls.
+
+## The Core ML engine for Cohere Transcribe 2 Nano
+
+- Three models from `FluidInference/cohere-transcribe-2.0-nano-coreml`, folder `q8`: the encoder (GPU) and the cross-attention projection (CPU) run once per clip, the decoder (CPU) once per token.
+- Only the inference is separate. Mel features, prompt, chunking and settings come from `cohere_transcribe`: both engines implement its `ClipEngine` trait.
+- A clip is at most 35 s. Prompt and text share 256 cache slots, so one clip yields at most 251 tokens (506 in the ONNX export).
+- The 14 languages are a fixed list. They cannot be read from the vocabulary, which has tokens for about 180.
+- The decode loop follows FluidAudio (Apache-2.0).
+
+Measured on an M5 Pro with synthesized speech, CPU against Core ML:
+
+| Clip | CPU | Core ML |
+|---|---:|---:|
+| 5 s | 139 ms | 79 ms |
+| 15 s | 302 ms | 145 ms |
+| 30 s | 605 ms | 250 ms |
+| 60 s | 1235 ms | 513 ms |
+| 3 min 54 s | 4799 ms | 1984 ms |
+
+Peak memory was 1430 MB on the CPU and 296 MB on Core ML. Loading plus the first clip takes longer on Core ML: 2.7 s against 0.6 s.
+
+## Adding a variant for another model
+
+1. Find or make the conversion. Check its license, its minimum OS, and pin a commit.
+2. Write the engine as its own module with `load(dir)` and `transcribe_samples(&mut self, &[f32]) -> Result<String>`, and implement the private `Variant` trait for it in `accelerated.rs`.
+3. Add an arm in `accelerated::loader` for the model id (a test fails if a variant's files have no engine).
+4. Add a `ModelUpdate` with a `source`, its file list and a `used_on` rule in `models/updates.rs`.
+5. Pin every file's SHA256 in `manifest.rs` (a test fails if one is missing).
+6. Add the prompt text under `modelUpdate.notes.<id>` in all three locales. State a speed figure only if it was measured.
+7. Call `accelerated::transcribe` and `accelerated::preload` from that model's backend, the way `onnx_backend.rs` does for Parakeet v3, and make `runs_on` report it.
+8. Measure with `bench_speech_models` (CPU and default provider), compare transcripts, and record the numbers in `BENCHMARKS.md`.
+
+## Known gaps
+
+- Qwen3-ASR and Parakeet Lite have no variant and run as before.
+- Esc cannot cancel a transcription in progress on the Core ML path.
+- Accuracy has been compared on synthesized speech only.

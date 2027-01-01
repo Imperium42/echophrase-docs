@@ -1,0 +1,67 @@
+---
+title: "0027: Recordings longer than 3 minutes"
+description: Open proposal to raise the 180 second recording ceiling where the engine keeps memory flat, starting with Core ML on Apple Silicon
+---
+
+**Status:** Proposed (open: needs measurements before a decision)
+**Date:** 2027-01-01
+
+## Context
+
+A live recording stops at 180 seconds at most. The user sets the cap in Settings > Recording (5 to 180 s, default 30 s), and `MAX_RECORDING_TIME_SECONDS` in `src/lib/composables/useRecording.ts` is the hard ceiling. Dropped audio files are a separate path and already go up to 2 hours (`transcription::MAX_FILE_SAMPLES`).
+
+The ceiling exists mostly because of memory. The Parakeet ONNX encoder's working memory grows much faster than clip length, and ONNX Runtime keeps the peak for the life of the session: one 300 s call pushed a real Windows install to about 4.5 GB (2026-11-14). Chunking (`transcription/chunking.rs`) now bounds that by cutting audio over 40 s into chunks of about 30 s, but the ceiling was never revisited.
+
+[ADR 0026](/developers/decisions/0026-core-ml-macos-14/) adds a Core ML engine for Parakeet on Apple Silicon. Its model takes a fixed 15 s window, so long audio is always cut into overlapping windows whose token sequences are merged. Memory should therefore stay flat however long the recording is, and speed held at length in the spike (3 min 54 s of audio: 925 ms, against 3564 ms on the CPU path). That makes a higher ceiling plausible there first.
+
+Not known yet:
+
+- Peak memory of the Core ML engine on a 10 minute and a 30 minute clip. "Flat" is expected, not measured.
+- Whether the merged transcript stays correct over many seams. The merge is tested on 60 s of synthesized speech only.
+- Memory and speed of the ONNX chunked path (Windows DirectML, CPU) at the same lengths.
+- How much audio the in-memory capture buffer should be allowed to hold (16 kHz mono f32 is about 3.8 MB per minute, so 30 minutes is about 115 MB).
+- What users expect when a long recording fails: today at most 3 minutes of speech can be lost.
+
+## Decision
+
+None yet. The proposal on the table:
+
+1. The ceiling becomes a property of the engine that is loaded, not one constant: an engine that processes fixed windows with flat memory may declare a higher ceiling; the others keep 180 s.
+2. The Core ML engine is the first candidate, with a ceiling to be chosen from the measurements (10 minutes is the working figure).
+3. The default cap stays 30 s. Only the maximum a user can choose moves.
+4. The Settings slider shows the ceiling of the current model and engine, and a saved value above a lower ceiling is clamped, never rejected.
+
+5. Order of work: Mac first, because the Core ML engine is being built now. Windows is wanted too, but later and as its own investigation (below); nothing here changes the Windows ceiling until that is done.
+
+### Windows (later)
+
+The goal is the same: longer recordings with no cost to memory, speed or short-dictation latency. What has to be answered on DirectML before the ceiling moves there:
+
+- Peak memory at 10 and 30 minutes through the chunked path, and whether ONNX Runtime gives the peak back afterwards.
+- The fixed 40 s input shape (`set_pad_frames`): a DirectML session is only fast on the first shape it sees, so every chunk of a long recording must keep that shape.
+- VRAM use on small GPUs (2 to 4 GB) and on the CPU fallback.
+- Whether accuracy holds at the chunk joins, which are cut at the quietest frame and not merged by overlap as on Core ML.
+
+## Consequences
+
+If accepted:
+
+- The maximum differs by platform and model, so the setting's range changes when the user switches model or from GPU to CPU. The UI has to say why.
+- A settings file holding a value over 180 keeps working on every engine through clamping. No migration.
+- Docs and the website state the recording limit per platform.
+- A longer recording raises the cost of a failed transcription, so the audio of a failed long recording should be recoverable before the ceiling moves.
+
+If rejected, nothing changes: 180 s stays the ceiling everywhere and long audio goes through file drop.
+
+## What must be measured first
+
+1. Peak memory and time of the Core ML engine on 10 and 30 minute clips of real speech.
+2. Word error rate against the CPU path on the same clips, with attention to the window seams.
+3. The same for the ONNX chunked path on Windows DirectML and on CPU, to decide whether they can follow.
+
+## Alternatives considered
+
+- **Keep 180 s everywhere.** Simple and consistent. Leaves the Core ML engine's headroom unused, and long dictation stays a file-drop job.
+- **Raise the ceiling on every engine at once.** One rule for all platforms, but the ONNX path's memory at length is the reason the ceiling exists and is not re-measured.
+- **No ceiling.** The capture buffer and a failed transcription both grow without bound.
+- **Transcribe while recording (streaming).** Removes the wait at the end and the memory question, but it is a different pipeline and a much larger change. Worth its own ADR.

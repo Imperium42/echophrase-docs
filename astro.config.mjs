@@ -37,6 +37,10 @@ export default defineConfig({
 		'/mcp': '/mcp-server/',
 		'/zh-Hant/mcp': '/zh-Hant/mcp-server/',
 		'/zh-CN/mcp': '/zh-CN/mcp-server/',
+		// Removed feature (ADR 0028). App versions up to v1.5.1 still link here.
+		'/features/custom-models': '/config/models/',
+		'/zh-Hant/features/custom-models': '/zh-Hant/config/models/',
+		'/zh-CN/features/custom-models': '/zh-CN/config/models/',
 	},
 	integrations: [
 		// Replaces the sitemap Starlight adds by itself, only to add the filter.
@@ -96,7 +100,6 @@ export default defineConfig({
 						'features/hotkeys',
 						'features/modes',
 						'features/offline',
-						'features/custom-models',
 					],
 				},
 				{
@@ -168,6 +171,7 @@ export default defineConfig({
 								'developers/deep-dives/windows-tray-icon',
 								'developers/deep-dives/silero-vad-v5',
 								'developers/deep-dives/model-load-baselines',
+								'developers/deep-dives/accelerated-variants',
 								'developers/deep-dives/audio-normalization',
 							],
 						},
@@ -199,6 +203,10 @@ export default defineConfig({
 								'developers/decisions/0021-cohere-nano-cpu-decoder',
 								'developers/decisions/0022-model-crash-guard',
 								'developers/decisions/0023-one-spoken-languages-list',
+								'developers/decisions/0024-macos-hardened-runtime-signed-only',
+								'developers/decisions/0025-no-download-without-consent',
+								'developers/decisions/0026-core-ml-macos-14',
+								'developers/decisions/0027-recording-cap-over-3-minutes',
 							],
 						},
 					],
