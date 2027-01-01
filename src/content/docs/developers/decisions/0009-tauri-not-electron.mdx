@@ -20,7 +20,7 @@ Build the app on Tauri 2 with a Rust backend and a Svelte frontend that runs in 
 ## Consequences
 
 - The app stays small: the extracted Windows app measured 34.2 MB in July 2026, against roughly 150-200 MB for the Electron runtime before any app code.
-- With Parakeet loaded and idle it used about 226 MB of RAM in the same test (RTX 5080, Windows).
+- With Parakeet loaded and idle it uses about 500 MB of RAM in total, of which 105-125 MB is the webview (Echophrase 1.4.1, RTX 5080, Windows, January 2027).
 - Capture, inference and OS integration live in one Rust process, with no separate native helper.
 - The webview differs per platform (WebView2, WKWebView, WebKitGTK), so interface bugs can be platform-specific. Several entries in `KNOWN_ISSUES.md` are Tauri or `tao` workarounds.
 - Contributors need a Rust toolchain.
