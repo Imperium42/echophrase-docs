@@ -1,0 +1,32 @@
+---
+title: "0017: Transcribe after recording, not while speaking"
+description: Why the app does not use a streaming speech model
+---
+
+**Status:** Accepted
+**Date:** 2026-12-01 (the streaming test)
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+A streaming model transcribes while the user is still speaking, which should leave less work once the hotkey is released. We tested one candidate, `nemotron-labs-unified-asr-0.6b`, against the current Parakeet TDT on an RTX 5080 machine. The times are the work left after release:
+
+| Provider | Mode | 4.4 s | 13.4 s | 28.5 s |
+|---|---|---:|---:|---:|
+| DirectML | Parakeet, whole clip | 44 ms | 240 ms | 280 ms |
+| DirectML | Streaming | 245 ms | 584 ms | 566 ms |
+| CPU | Parakeet, whole clip | 283 ms | 658 ms | 1485 ms |
+| CPU | Streaming | 463 ms | 678 ms | 630 ms |
+
+## Decision
+
+Keep transcribing the whole recording after it ends.
+
+## Consequences
+
+- On a GPU this was faster at every length tested. The fixed-shape work in [0018](/developers/decisions/0018-directml-fixed-shape/) widened the gap afterwards.
+- The GPU is idle while the user speaks. Streaming kept it busy about half of that time.
+- There is no live text while speaking.
+- On a CPU, streaming was 2.4 times faster for the 28.5 s clip, so long dictations without a GPU are where it could still pay off.
+
+This was one model in one configuration. A faster streaming model, or a wish for live text, would be a reason to test again. Method and details are in `BENCHMARKS.md`.

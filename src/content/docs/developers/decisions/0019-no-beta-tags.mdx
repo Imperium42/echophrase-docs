@@ -1,0 +1,26 @@
+---
+title: "0019: Every release is a plain version, no beta tags"
+description: Why beta, alpha and release-candidate tags were retired
+---
+
+**Status:** Accepted
+**Date:** 2026-12-03
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Before v0.9.0 every release was tagged as a beta (`v0.8.0-beta.N`). After v1.0.0 the app was in production, and the release workflow still carried a separate beta path.
+
+## Decision
+
+Every release is a plain `vX.Y.Z` tag cut from `main`. The release workflow rejects `-beta`, `-alpha` and `-rc` tags before it builds anything.
+
+## Consequences
+
+- There is one release path and one current version.
+- There is no public trial stage. Changes have to be verified before they merge.
+- Installs from the beta period have an update channel named `beta` or `stable` built in. Releases are still published to those channels so these installs keep getting updates. Channels are not tags, and that step stays until those installs have moved on.
+
+## Alternatives considered
+
+- **Keep an optional beta tag.** Rejected: it keeps a second release path alive in an app that is in production.

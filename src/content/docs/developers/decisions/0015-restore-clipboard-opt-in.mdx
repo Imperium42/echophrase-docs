@@ -1,0 +1,32 @@
+---
+title: "0015: Restoring the clipboard after a paste is opt-in"
+description: Why the transcript stays on the clipboard after Paste at cursor unless the user changes it
+---
+
+**Status:** Accepted
+**Date:** 2026-11-22, reviewed and kept 2027-01-01
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Paste at cursor works by putting the transcript on the clipboard and sending the paste keystroke, so whatever was on the clipboard before is replaced.
+
+On 2026-11-22 the app first restored the old clipboard whenever Copy to clipboard was off. Later that day this became an explicit setting, off by default. The question came up again on 2027-01-01: should it be on by default, at least on Windows?
+
+## Decision
+
+Keep **Restore Clipboard After Pasting** (Settings > Output) off by default on every platform. By default the transcript stays on the clipboard.
+
+## Consequences
+
+- If a paste lands in the wrong window, or nowhere, the transcript is still one paste away.
+- The user's earlier clipboard content is lost by default. The Output settings say so and point to the setting.
+- With the setting on:
+  - Only text can be put back. If the clipboard held an image or files, they are lost and the transcript stays there instead.
+  - If the paste itself fails, the transcript stays on the clipboard.
+  - It has no effect while Copy to clipboard is on, or on WSL.
+
+## Alternatives considered
+
+- **On by default everywhere.** Rejected: reading the clipboard can trigger a privacy prompt on macOS, and it removes the fallback above.
+- **On by default on Windows only.** Rejected: there is no prompt there, but it would still remove the fallback, change what existing users are used to, and make the two platforms behave differently.

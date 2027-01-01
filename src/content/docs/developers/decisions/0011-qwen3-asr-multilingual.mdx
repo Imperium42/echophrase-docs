@@ -1,0 +1,27 @@
+---
+title: "0011: Qwen3-ASR as the multilingual option"
+description: Why a second, slower speech model ships beside Parakeet
+---
+
+**Status:** Accepted
+**Date:** 2026-07-24 (v0.8.0-beta.66)
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Parakeet, the default model, does not know Chinese, Japanese, Korean or most other languages outside Europe. Users of those languages had no usable model.
+
+## Decision
+
+Add Qwen3-ASR 0.6B as an optional model beside Parakeet, and keep Parakeet as the default. Chinese output can be converted to Traditional or Simplified script.
+
+## Consequences
+
+- Chinese and many other languages work, and the user can name the language or leave it to detection.
+- It is much slower and heavier. On an RTX 5080 a 4.4 s clip takes about 950 ms against 58 ms for Parakeet, and it holds about 5.9 GB of GPU memory against 2.8 GB (`BENCHMARKS.md`, 2026-12-30). That is why it is not the default.
+- It is a different kind of model (an audio language model with a KV-cache decoder), so it has its own backend in `src-tauri/src/transcription/qwen3_asr/`.
+- With more than one model, the app needs a rule for which to recommend. That lives in `src-tauri/src/model_detection/`.
+
+## Alternatives considered
+
+- **One multilingual model for everyone.** Not chosen: users of European languages would pay the speed and memory cost for languages they do not use.

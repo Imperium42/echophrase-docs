@@ -1,0 +1,27 @@
+---
+title: "0014: Linux is built from source and runs on the CPU"
+description: Why there are no official Linux binaries and no Linux GPU acceleration
+---
+
+**Status:** Accepted
+**Date:** 2026-11-23 (v1.0.0)
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Official Linux builds existed up to v0.9.9, marked alpha. Linux has no counterpart to DirectML or CoreML that works without extra setup, and CUDA was removed in [0001](/developers/decisions/0001-no-cuda/). Several entries in `KNOWN_ISSUES.md` are specific to Linux, Wayland or WSL.
+
+The sources do not say why official builds stopped with v1.0.0 in particular, so no single reason is given here.
+
+## Decision
+
+From v1.0.0, Linux is community-supported: built from source, CPU only, with no official downloads or automatic updates.
+
+## Consequences
+
+- v0.9.9 is the last official Linux build. Installs of it get no further updates.
+- CI still compiles and tests Linux, so the source build should not break unnoticed.
+- Transcription works, more slowly than on a GPU.
+- Linux fixes and packaging pull requests are welcome.
+
+GPU acceleration on Linux remains a wanted feature. It would be new design work, and this decision can be revisited if someone takes it on.

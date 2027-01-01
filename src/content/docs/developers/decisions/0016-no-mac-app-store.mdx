@@ -1,0 +1,29 @@
+---
+title: "0016: No Mac App Store version"
+description: Why the macOS app is distributed directly and through Homebrew
+---
+
+**Status:** Accepted
+**Date:** By 2026-11-22 (when the website FAQ explained it); the exact date is not recorded
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+Apps in the Mac App Store must run in Apple's sandbox. Echophrase needs the Accessibility permission to paste into the input field of another app, and the sandbox blocks it. Pasting at the cursor is the app's main function.
+
+## Decision
+
+Do not publish to the Mac App Store. Distribute a signed and notarized DMG directly, and through Homebrew.
+
+## Consequences
+
+- Paste at cursor works, after the user grants Accessibility. See [Permissions](/troubleshooting/permissions/).
+- Updates come from the built-in updater or from Homebrew.
+- Signing and notarization are our job, in the release workflow.
+- People who only install from the App Store will not find the app.
+
+## Alternatives considered
+
+- **A store version that only copies to the clipboard.** No evaluation is on record. It would be a second, weaker variant to maintain.
+
+Revisit this if Apple allows the permission for sandboxed apps.

@@ -1,0 +1,32 @@
+---
+title: "0010: Parakeet by default, Whisper switched off"
+description: Why the default speech model is NVIDIA Parakeet and the Whisper models are hidden
+---
+
+**Status:** Accepted
+**Date:** By 2026-05-04 (the public model list had Parakeet and no Whisper); the exact date is not recorded
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+The first version (2025-12-21) ran Distil-Whisper and Whisper Large v3 Turbo through the Candle framework, accelerated with CUDA. Candle has no GPU acceleration on Windows or Linux without CUDA, and CUDA was on its way out ([0001](/developers/decisions/0001-no-cuda/)). Keeping Whisper on Candle would have meant CPU-only transcription on Windows.
+
+ONNX Runtime runs on DirectML (Windows) and CoreML (macOS) with nothing for the user to install.
+
+## Decision
+
+ONNX Runtime is the supported path, with NVIDIA Parakeet TDT 0.6B as the default model. The Whisper models are hidden by `ONNX_ONLY_MODE = true` in `src/lib/types/models.ts`. The Candle backend stays in the tree as a template.
+
+## Consequences
+
+- GPU transcription works on any DirectX 12 GPU and on Apple Silicon.
+- Parakeet is fast: about 58 ms for a 4.4 s clip on an RTX 5080 (`BENCHMARKS.md`, 2026-12-30).
+- Parakeet v3 covers 25 European languages and no Chinese, Japanese or Korean. That gap led to [0011](/developers/decisions/0011-qwen3-asr-multilingual/).
+- People expect a local dictation app to be "built on Whisper". Echophrase is not.
+- Setting the flag to `false` brings Whisper back, on the CPU on Windows and Linux.
+
+No accuracy comparison between Whisper and Parakeet is on record for this decision, so none is claimed here.
+
+## Alternatives considered
+
+- **Whisper through ONNX Runtime.** No evaluation is on record.

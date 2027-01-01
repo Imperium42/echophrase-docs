@@ -1,0 +1,28 @@
+---
+title: "0012: Split long audio into chunks and cap recordings at 3 minutes"
+description: Why recordings over 40 seconds are transcribed in pieces and the longest recording is 180 seconds
+---
+
+**Status:** Accepted
+**Date:** 2026-11-16 (chunking measured), shipped 2026-11-20 in v0.9.8
+**Recorded:** 2027-01-01 (backdated)
+
+## Context
+
+A real Windows install reached about 4.5 GB of memory after one 300 s recording and stayed there. The whole recording went to the model in one call. The encoder's working memory grows much faster than clip length, and ONNX Runtime keeps the peak for the life of the session.
+
+## Decision
+
+- Audio over 40 s is split into chunks of about 30 s, cut at the quietest point near each boundary. Shorter audio is still one call.
+- The longest recording a user can set is 3 minutes, down from 5. Older, longer settings are lowered automatically.
+
+## Consequences
+
+- On a 293 s test clip (CPU), peak memory fell from 5423 MB to 2763 MB and time from 27.1 s to 13.8 s. All 633 words still matched, and the two transcripts differed by one token.
+- The model sees no context across a cut. Cutting at a quiet point keeps words whole, but a sentence can still span two chunks.
+- Every backend has to respect a chunk limit. Models with a tighter one use `plan_chunks_with` in `src-tauri/src/transcription/chunking.rs`.
+- Dropped files are not bound by the 3-minute cap. They have their own limit of 2 hours, because the decoded audio is held in memory.
+
+## Alternatives considered
+
+- **Only lower the recording limit.** Not enough on its own: memory still grows with every second of a single call, and files can be far longer.
