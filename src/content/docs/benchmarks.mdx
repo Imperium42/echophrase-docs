@@ -3,20 +3,26 @@ title: Benchmarks
 description: Measured speed and resource usage - release-to-text latency, install size, RAM, GPU power, and VRAM - with full methodology
 ---
 
+import BenchmarkTabs from '../../components/BenchmarkTabs.astro';
 
 Echophrase is built on **Tauri + Rust** instead of Electron, and we measured
 exactly what that buys you. These are first-party numbers, but they're honest
 ones: where a figure is an estimate or a comparison is indirect, we say so.
 
+<BenchmarkTabs label="Benchmark platform" comingSoon="Coming soon" />
+
+Every speed, RAM, GPU and VRAM number on this page was measured on **Windows**
+with an RTX 5080. Mac numbers, from an M5 Pro, are coming soon.
+
 ## TL;DR
 
-Measured 2026-07-06 with **NVIDIA Parakeet-TDT 0.6B v3** (the default model)
-loaded:
+GPU and CPU measured 2026-07-06, idle RAM 2027-01-01 (Echophrase 1.4.1), with
+**NVIDIA Parakeet-TDT 0.6B v3** (the default model) loaded:
 
 | Phase | GPU Power | GPU VRAM | RAM | CPU |
 |-------|-----------|----------|-----|-----|
 | GPU idle (app closed) | ~21.9 W | 2690 MiB | - | - |
-| App + model loaded, ready | ~35.6 W | 5217 MiB | 226.6 MB | 0% |
+| App + model loaded, ready | ~35.6 W | 5217 MiB | ~500 MB | 0% |
 | Transcribing one phrase (marginal peak) | **+7.8 W** | **+31 MiB** | **+4.3 MB** | 5% peak |
 
 A single transcription is a marginal blip - a fraction of a watt-second and a
@@ -87,10 +93,21 @@ comparisons, not our own measurements):
 [Hopp](https://www.gethopp.app/blog/tauri-vs-electron),
 [codenote.net](https://codenote.net/en/posts/famous-electron-apps-2026-research/).
 
+## Idle RAM
+
+With the model loaded and idle, Echophrase 1.4.1 uses **about 500 MB** in total:
+340-390 MB for the app and 105-125 MB for the system webview that draws the
+interface (private working set, two fresh launches, 2027-01-01). It did not grow
+after seven short transcriptions.
+
+Earlier versions of this page said 226.6 MB. That was a July 2026 build
+before its first transcription (390.7 MB after), and it counted only the app
+process, not the webview.
+
 ## Memory behavior: not a leak
 
-RAM and VRAM rise after the first couple of transcriptions (226.6 → 390.7 MB
-RAM), which can look leak-like. We stress-tested it: after ~5 more
+In the July 2026 test, RAM and VRAM rose after the first couple of transcriptions (226.6 → 390.7 MB
+RAM), which looked leak-like. We stress-tested it: after ~5 more
 back-to-back utterances with no restart, RAM moved from 385.31 MB to just
 385.48 MB and VRAM held flat.
 

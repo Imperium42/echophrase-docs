@@ -3,19 +3,25 @@ title: 基准测试
 description: 实测资源用量 - 安装大小、内存、GPU 功耗与 VRAM - 附完整测试方法
 ---
 
+import BenchmarkTabs from '../../../components/BenchmarkTabs.astro';
 
 Echophrase 以 **Tauri + Rust** 打造，而非 Electron - 我们实际测量了这带来的
 差异。这些是第一方数据，但我们诚实呈现：凡属估计值或间接比较，都会明确说明。
 
+<BenchmarkTabs label="基准测试平台" comingSoon="即将推出" />
+
+本页所有速度、内存、GPU 与 VRAM 数据均在搭载 RTX 5080 的 **Windows** 电脑上测得。
+Mac（M5 Pro）的数据即将推出。
+
 ## 摘要
 
-于 2026-07-06 测量，加载 **NVIDIA Parakeet-TDT 0.6B v3**
+GPU 与 CPU 于 2026-07-06 测量，闲置内存于 2027-01-01 测量（Echophrase 1.4.1），加载 **NVIDIA Parakeet-TDT 0.6B v3**
 （默认模型）：
 
 | 阶段 | GPU 功耗 | GPU VRAM | 内存 | CPU |
 |------|----------|----------|--------|-----|
 | GPU 闲置（应用程序关闭） | ~21.9 W | 2690 MiB | - | - |
-| 应用程序 + 模型加载待命 | ~35.6 W | 5217 MiB | 226.6 MB | 0% |
+| 应用程序 + 模型加载待命 | ~35.6 W | 5217 MiB | ~500 MB | 0% |
 | 单句转录（边际峰值） | **+7.8 W** | **+31 MiB** | **+4.3 MB** | 峰值 5% |
 
 单次转录仅是短暂的微小波动 - 不到一瓦秒与数 MB - 随后一切回到待命状态。
@@ -71,9 +77,18 @@ Electron 运行环境数据来源（2026 年独立框架比较，非我们自行
 [Hopp](https://www.gethopp.app/blog/tauri-vs-electron)、
 [codenote.net](https://codenote.net/en/posts/famous-electron-apps-2026-research/)。
 
+## 闲置内存
+
+模型加载并闲置时，Echophrase 1.4.1 总共使用**约 500 MB**：应用本身 340-390 MB，
+绘制界面的系统 WebView 105-125 MB（专用工作集，两次全新启动，2027-01-01）。
+连续 7 次短转录后没有增长。
+
+本页先前写的 226.6 MB 来自 2026 年 7 月的版本，是首次转录前的数值（之后为 390.7 MB），
+而且只计算了应用进程，不含 WebView。
+
 ## 内存行为：不是泄漏
 
-前几次转录后 RAM 与 VRAM 会上升（226.6 → 390.7 MB RAM），看起来像内存泄漏。
+在 2026 年 7 月的测试中，前几次转录后 RAM 与 VRAM 会上升（226.6 → 390.7 MB RAM），看起来像内存泄漏。
 我们做了压力测试：不重启连续再转录约 5 句后，RAM 仅从 385.31 MB 变为
 385.48 MB，VRAM 维持持平。
 
