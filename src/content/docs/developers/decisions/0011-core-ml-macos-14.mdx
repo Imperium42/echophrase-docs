@@ -1,0 +1,52 @@
+---
+title: "0011: Core ML inference on Apple Silicon, macOS 14 minimum"
+description: Parakeet runs through Apple Core ML on the GPU or Neural Engine on Mac, as a per-model accelerated variant, and the minimum macOS rises from 13.3 to 14
+---
+
+**Status:** Accepted (implementation in progress)
+**Date:** 2027-01-01
+
+## Context
+
+On macOS the Parakeet models and Cohere Transcribe have always run on the CPU through ONNX Runtime, while the app and the docs said "CoreML". The loaders never passed a Core ML provider to those models. Qwen3-ASR does use ONNX Runtime's Core ML provider on the Auto setting, and that measured slower than its CPU path.
+
+Measured on one Apple M5 Pro (24 GB, macOS 27.0.1) on 2027-01-01, same synthesized-speech clips, median of 7 warm runs, Parakeet TDT 0.6B v3. These are provisional: another app was open, and accuracy was compared by word count only.
+
+| Clip | Echophrase 1.5.1 (ONNX Runtime, CPU) | Hushpen 2.8.0 (whisper.cpp, Metal, 4-bit) | FluidAudio (Core ML, GPU encoder) | Our Rust spike (Core ML, GPU encoder) |
+|---|---:|---:|---:|---:|
+| 5 s | 88 ms | 57 ms | 34 ms | 35 ms |
+| 15 s | 229 ms | 119 ms | 55 ms | 58 ms |
+| 30 s | 450 ms | 207 ms | 103 ms | 119 ms |
+| 60 s | 909 ms | 459 ms | 160 ms | 234 ms |
+| 3 min 54 s | 3564 ms | 1858 ms | 419 ms | 925 ms |
+
+The spike is our own Rust code calling Core ML through the `objc2-core-ml` bindings, with the decode loop ported from FluidAudio (Apache-2.0) and the converted model `FluidInference/parakeet-tdt-0.6b-v3-coreml`. It cuts long audio into plain 15 s windows one after another, which is why it trails FluidAudio on long clips.
+
+The Core ML model files are Core ML specification version 8 and declare macOS 14.0 as their minimum. There is no complete set for macOS 13.
+
+## Decision
+
+1. Parakeet TDT v3 on Apple Silicon runs through Core ML, encoder on the GPU or Neural Engine, called from Rust with `objc2-core-ml`. There is no CUDA and no Swift toolchain in the build.
+2. It is built as a model-agnostic mechanism, with Parakeet v3 as its first user: a registry entry declares a model's accelerated variant (engine, files with SHA256), one loader tries the variant and falls back to the CPU path, and one rule reports what a model really runs on. Other models opt in with a registry entry when an engine passes the same gates for them.
+3. The extra model files (about 483 MB) are offered through the Model Update prompt and never fetched without a yes ([0010](/developers/decisions/0010-no-download-without-consent/)). A user who declines stays on the CPU path.
+4. The supported minimum macOS rises from 13.3 to 14. On macOS 13 the app shows an end-of-life notice in place of the update prompt the first time a newer release exists, then stops checking for updates on that machine (a local flag, cleared by itself once macOS is updated). `minimumSystemVersion` in `tauri.conf.json5` stays at 13.3, and Core ML is gated at runtime to macOS 14.
+5. Gates before it is on by default: at or below Hushpen's time at 5, 15 and 30 s on the same Mac, word error rate within 0.3 points of the CPU path on real speech, no dropped sentence, peak memory within 1.5x, no visible first-run stall.
+
+## Consequences
+
+- **macOS 13 is dropped.** The last version for macOS 13.3 to 13.x is the first release that carries the end-of-life notice. It keeps working on the CPU path; users there update macOS to get newer versions.
+- **The binary must keep launching on macOS 13.3.** Installs up to v1.5.1 have no OS check in their updater, so whatever release they update to has to start on macOS 13 and show the notice. Raising `minimumSystemVersion` would leave those installs with an app that cannot open. It can only rise once that path is closed another way.
+- Mac gets its own inference path, its own benchmark run per release and its own regression audio: transcripts can differ slightly from the ONNX path (quantized weights, a different mel front end).
+- One new dependency, `objc2-core-ml` (Zlib OR Apache-2.0 OR MIT). No new entitlement and no signing or notarization change is expected; confirm on a signed build.
+- The converted model is treated as CC-BY-4.0 with attribution (its card states the licence two ways). Code ported from FluidAudio carries Apache-2.0 attribution.
+- Core ML builds a device-specific cache on first load, and again after a macOS update. The first load measured 4 to 11 s in the spike. The CPU path serves dictation until the fast path is ready.
+- Windows and Linux are untouched: the code and the dependency are macOS only.
+
+## Alternatives considered
+
+- **ONNX Runtime's Core ML provider.** Rejected: the only option that is generic across ONNX models, but it measured slower than the CPU for Qwen3-ASR, and parakeet-rs says the same for Parakeet.
+- **whisper.cpp with Metal and a 4-bit GGUF model** (what Hushpen does). Kept as the fallback design: about half our current time and a fifth of our memory, but slower than Core ML at every length measured.
+- **parakeet-rs on Metal through Burn.** Not tried, since Core ML passed first.
+- **Keep macOS 13.3 with Core ML only on 14+.** Rejected: two engines to test on Mac for a shrinking OS version.
+- **CPU tuning only.** Still worth doing where measured, but it cannot close a 4x gap.
+- **Copying Hushpen's code.** Not possible: it is AGPL, and this project is MPL-2.0.

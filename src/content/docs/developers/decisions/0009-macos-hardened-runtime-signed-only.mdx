@@ -1,0 +1,28 @@
+---
+title: "0009: Hardened Runtime only on signed macOS builds"
+description: Hardened Runtime is off by default and turned on only for Developer ID signed releases, so unsigned Mac builds can load ONNX Runtime
+---
+
+**Status:** Accepted
+**Date:** 2027-01-01
+
+## Context
+
+The app loads `libonnxruntime.dylib` at runtime (see [0002](/developers/decisions/0002-ort-load-dynamic/)). Builds without a signing certificate are signed ad-hoc, and Tauri turns on Hardened Runtime by default. Hardened Runtime includes library validation, which only loads libraries signed by the same team. An ad-hoc signature has no team, so macOS rejected the bundled dylib with "mapping process and mapped file (non-platform) have different Team IDs".
+
+The app then reported "ONNX Runtime is not available on this system. ONNX models require macOS 13.3+", which pointed at the wrong cause, and no ONNX model could transcribe. Developer ID signed releases were not affected: the app and the dylib carry the same Team ID.
+
+## Decision
+
+Set `bundle.macOS.hardenedRuntime` to `false` in `tauri.conf.json5`. The release workflow turns it back on with `--config` when Developer ID signing and notarization are configured.
+
+## Consequences
+
+- Local `tauri build` and unsigned CI releases can transcribe. They no longer have Hardened Runtime.
+- Signed releases are meant to be unchanged.
+- Signing with a Developer ID outside the release workflow now needs `--config '{"bundle":{"macOS":{"hardenedRuntime":true}}}'`. Notarization rejects an app without Hardened Runtime, so forgetting it fails loudly there. A signed but not notarized build would ship without it.
+
+## Alternatives considered
+
+- **Add the `com.apple.security.cs.disable-library-validation` entitlement.** Rejected: Tauri uses one entitlements file, so signed releases would lose library validation too.
+- **Pass the override from `scripts/env/load.mjs` for unsigned builds.** Rejected: it misses a bare `bunx tauri build` and unsigned CI releases.

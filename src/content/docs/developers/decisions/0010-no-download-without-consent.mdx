@@ -1,0 +1,39 @@
+---
+title: "0010: Nothing downloads without the user's explicit OK"
+description: The app never fetches a model, a model file or an app update until the user has said yes to that download
+---
+
+**Status:** Accepted
+**Date:** 2027-01-01
+
+## Context
+
+Echophrase is local and privacy first (see [0006](/developers/decisions/0006-open-source/)). Its only network destinations are `huggingface.co` for models and `cdn.crabnebula.app` for app updates.
+
+Every download so far has followed a click: the user picks a model and presses Download, accepts a Model Update (the int8 decoder for Parakeet was the first), or accepts an app update. That was a habit, not a written rule.
+
+The plan for GPU and Neural Engine inference on Apple Silicon needs a second copy of a model in another format, several hundred MB. The first draft fetched it in the background with no prompt, so the faster path would simply appear. That is convenient, but it is a network request and a large file the user never asked for, in an app whose promise is that it does nothing behind their back.
+
+## Decision
+
+Nothing is downloaded until the user has explicitly agreed to that download.
+
+- This covers models, extra files for a model the user already has (faster variants, quantized parts, new formats) and app updates.
+- The prompt says what the download is, how large it is and where it comes from. Saying no is always possible and keeps the app working as it did.
+- One yes covers one download. It is not a standing permission for later ones.
+- An extra file for an installed model is offered through the existing Model Update flow (`models/updates.rs`, `stores/modelUpdate.ts`, the shared `UpdateModal`). New cases extend that flow. They do not add a second prompt or a second downloader.
+- The app update check itself stays as it is: a request that sends the app version, OS and CPU architecture, and downloads nothing. The update is fetched only after the user accepts it.
+
+## Consequences
+
+- No "seamless" background fetch, however much it improves speed. A faster model variant costs the user one prompt.
+- A user who declines stays on the slower path, so that path has to keep working and be labelled honestly.
+- Nothing changes for existing installs: no setting, file or behavior is removed.
+- A change that adds a download, or a new kind of download, must show where the user agrees to it. A change that adds a destination still has to update `TELEMETRY.md`, the README privacy section and the public privacy docs.
+- The Apple Silicon acceleration work drops its "downloads in the background with no prompt" requirement and uses the Model Update prompt.
+
+## Alternatives considered
+
+- **Download silently, then swap.** Rejected: fastest for the user, but it breaks the promise above and surprises people on metered or monitored connections.
+- **A global "download improvements automatically" setting, off by default.** Rejected for now: it is one more setting, and a standing permission is weaker consent than a yes per download. It can be revisited if prompts become frequent.
+- **Bundle the extra files in the installer.** Rejected: it adds hundreds of MB for every user, including those whose hardware or model never uses them.
